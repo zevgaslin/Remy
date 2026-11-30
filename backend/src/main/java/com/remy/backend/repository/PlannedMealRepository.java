@@ -12,6 +12,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface PlannedMealRepository extends JpaRepository<PlannedMeal, Long> {
 
+    @Query("select m.id, m.user.id, m.planDate, m.slotId, m.recipe.name from PlannedMeal m order by m.planDate desc, m.id desc")
+    List<Object[]> findAdminRows();
+
     // Each row is {planDate, slotId, recipeId}; recipes are loaded separately in one query.
     @Query("select m.planDate, m.slotId, m.recipe.id from PlannedMeal m"
             + " where m.user.id = :userId and m.planDate >= :from order by m.planDate, m.slotId")

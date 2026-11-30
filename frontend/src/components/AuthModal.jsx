@@ -6,6 +6,7 @@ function AuthModal({ onClose, onAuthSuccess }) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [invitationCode, setInvitationCode] = useState('');
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -17,7 +18,7 @@ function AuthModal({ onClose, onAuthSuccess }) {
       const user =
         mode === 'login'
           ? await login(username, password)
-          : await register(username, email, password);
+          : await register(username, email, password, invitationCode);
       onAuthSuccess(user);
     } catch (err) {
       setError(err.message);
@@ -70,6 +71,11 @@ function AuthModal({ onClose, onAuthSuccess }) {
               required
             />
           </label>
+          {mode === 'register' && <label>
+            Admin invitation code (optional)
+            <input value={invitationCode} onChange={event => setInvitationCode(event.target.value)} autoComplete="off" />
+            <small>Only enter a code if a current admin invited you. Use the email they invited.</small>
+          </label>}
           {error && <p className="auth-error">{error}</p>}
           <button type="submit" className="auth-submit" disabled={submitting}>
             {submitting ? 'Please wait...' : mode === 'login' ? 'Log In' : 'Sign Up'}

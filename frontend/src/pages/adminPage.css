@@ -1,0 +1,12 @@
+.admin-page { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.admin-page input[type="search"] { margin: 8px; padding: 10px; max-width: 100%; }
+.admin-user { border: 1px solid currentColor; border-radius: 12px; padding: 20px; margin: 20px 0; }
+.admin-user h2 { margin-top: 0; }
+.admin-user h2 small { font-size: 0.65em; font-weight: normal; }
+.admin-table-scroll { overflow-x: auto; }
+.admin-user table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin-user caption { text-align: left; margin-bottom: 12px; }
+.admin-user th, .admin-user td { padding: 12px; border-bottom: 1px solid currentColor; }
+.admin-user input { max-width: 100%; box-sizing: border-box; padding: 10px; margin: 8px; }
+.admin-user input[readonly] { width: 410px; font-family: monospace; }
+.admin-user button { padding: 10px 16px; cursor: pointer; }

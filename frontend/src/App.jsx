@@ -5,6 +5,7 @@ import HomePage from './pages/homePage';
 import KitchenPage from './pages/kitchenPage';
 import PantryPage from './pages/pantryPage';
 import RecipesPage from './pages/recipesPage';
+import AdminPage from './pages/adminPage';
 import NotFoundPage from './pages/notFoundPage';
 
 export function AppRoutes() {
@@ -12,6 +13,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="admin" element={<AdminPage />} />
         <Route path="kitchen" element={<KitchenPage />} />
         <Route path="pantry" element={<PantryPage />} />
         <Route path="recipes" element={<RecipesPage />} />
