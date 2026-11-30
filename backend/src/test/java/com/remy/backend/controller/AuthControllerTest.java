@@ -73,6 +73,83 @@ class AuthControllerTest {
     }
 
     @Test
+    void adminSignupAndOverviewAreRestrictedByStoredRole() {
+        var request = registerRequest("overview_admin", "overview_admin@example.com", "password123");
+        var seed = new com.remy.backend.model.User();
+        seed.setUsername("inviter"); seed.setEmail("inviter@example.com"); seed.setPasswordHash("unused");
+        seed.setRole(com.remy.backend.model.Role.ADMIN);
+        seed = userRepository.save(seed);
+        var inviterHeaders = new HttpHeaders();
+        inviterHeaders.setBearerAuth(tokenService.issueToken(seed.getId()));
+        var invite = restTemplate.exchange("/api/admin/invitations", HttpMethod.POST,
+                new HttpEntity<>(Map.of("email", request.getEmail()), inviterHeaders), Map.class);
+        assertThat(invite.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        request.setInvitationCode((String) invite.getBody().get("code"));
+        var admin = restTemplate.postForEntity("/api/auth/register", request, Map.class);
+        assertThat(admin.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(admin.getBody()).containsEntry("role", "ADMIN");
+        var normal = restTemplate.postForEntity("/api/auth/register",
+                registerRequest("overview_user", "overview_user@example.com", "password123"), Map.class);
+        assertThat(normal.getBody()).containsEntry("role", "USER");
+        var headers = new HttpHeaders();
+        headers.setBearerAuth((String) admin.getBody().get("token"));
+        var overview = restTemplate.exchange("/api/admin/overview", HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(overview.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(overview.getBody()).containsKeys("users", "meals");
+        assertThat(overview.getBody().toString()).contains("overview_user").doesNotContain("passwordHash");
+        headers.setBearerAuth((String) normal.getBody().get("token"));
+        assertThat(restTemplate.exchange("/api/admin/overview", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(restTemplate.getForEntity("/api/admin/overview", Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Autowired private com.remy.backend.service.SessionTokenService tokenService;
+    @Autowired private com.remy.backend.service.AdminInvitationService invitations;
+    @Autowired private com.remy.backend.repository.AdminInvitationRepository invitationRepository;
+
+    @Test
+    void invitationsRequireAdminAndCannotBeForgedReusedOrUsedForAnotherEmail() {
+        var seed = new com.remy.backend.model.User();
+        seed.setUsername("secure_inviter"); seed.setEmail("secure_inviter@example.com"); seed.setPasswordHash("unused");
+        seed.setRole(com.remy.backend.model.Role.ADMIN);
+        seed = userRepository.save(seed);
+        var request = registerRequest("invited_secure", "invited_secure@example.com", "password123");
+        request.setRole("ADMIN");
+        assertThat(restTemplate.postForEntity("/api/auth/register", request, Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        request.setInvitationCode("made-up");
+        assertThat(restTemplate.postForEntity("/api/auth/register", request, Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        var invite = invitations.create(seed.getId(), request.getEmail());
+        request.setInvitationCode(invite.code());
+        request.setEmail("wrong@example.com");
+        assertThat(restTemplate.postForEntity("/api/auth/register", request, Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        request.setEmail(invite.email());
+        var accepted = restTemplate.postForEntity("/api/auth/register", request, Map.class);
+        assertThat(accepted.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(accepted.getBody()).containsEntry("role", "ADMIN");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> invitations.redeem(invite.code(), invite.email()))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        request.setUsername("expired_user");
+        var expired = invitations.create(seed.getId(), "expired@example.com");
+        var row = invitationRepository.findAll().stream().filter(v -> v.email.equals(expired.email())).findFirst().orElseThrow();
+        row.expiresAt = Instant.now().minusSeconds(1); invitationRepository.save(row);
+        request.setInvitationCode(expired.code()); request.setEmail(expired.email());
+        assertThat(restTemplate.postForEntity("/api/auth/register", request, Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(restTemplate.postForEntity("/api/admin/invitations", Map.of("email", "someone@example.com"), Map.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        var normal = restTemplate.postForEntity("/api/auth/register", registerRequest("no_invite_right", "no_invite@example.com", "password123"), Map.class);
+        var headers = new HttpHeaders(); headers.setBearerAuth((String) normal.getBody().get("token"));
+        assertThat(restTemplate.exchange("/api/admin/invitations", HttpMethod.POST,
+                new HttpEntity<>(Map.of("email", "someone@example.com"), headers), Map.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void invalidRoleIsRejected() {
+        var request = registerRequest("invalid_role", "invalid_role@example.com", "password123");
+        request.setRole("OWNER");
+        assertThat(restTemplate.postForEntity("/api/auth/register", request, Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     void registerRejectsDuplicateUsername() {
         restTemplate.postForEntity(
                 "/api/auth/register", registerRequest("dupe_user", "one@example.com", "password123"), Map.class);
@@ -81,20 +158,6 @@ class AuthControllerTest {
                 "/api/auth/register", registerRequest("dupe_user", "two@example.com", "password123"), Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-    }
-
-    @Test
-    void loginSucceedsWithHardcodedTestingCredentials() {
-        LoginRequest login = new LoginRequest();
-        login.setUsername("remy");
-        login.setPassword("remy");
-
-        ResponseEntity<Map> response = restTemplate.postForEntity("/api/auth/login", login, Map.class);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).containsEntry("username", "remy");
-        assertThat(response.getBody()).containsKey("token");
-        assertThat(response.getBody()).containsEntry("email", "remy@example.com");
     }
 
     @Test

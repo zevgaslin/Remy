@@ -28,6 +28,7 @@ function TopBar() {
         <img className="brand-dark-logo" src="/branding/remy-dark-logo.png" alt="" width="58" height="64" />
       </Link>
       <nav className="main-nav" aria-label="Main">
+        {currentUser?.role === 'ADMIN' && <NavLink to="/admin" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Admin</NavLink>}
         {NAV_LINKS.map(({ to, label, end }) => (
           <NavLink
             key={to}

@@ -17,11 +17,11 @@ export async function login(username, password) {
   return parseResponse(response);
 }
 
-export async function register(username, email, password) {
+export async function register(username, email, password, invitationCode = '') {
   const response = await fetch(`${API_BASE}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, email, password }),
+    body: JSON.stringify({ username, email, password, invitationCode }),
   });
   return parseResponse(response);
 }

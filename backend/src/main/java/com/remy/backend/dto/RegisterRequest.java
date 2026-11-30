@@ -2,6 +2,15 @@ package com.remy.backend.dto;
 
 public class RegisterRequest {
 
+    private String invitationCode;
+    public String getInvitationCode() { return invitationCode; }
+    public void setInvitationCode(String invitationCode) { this.invitationCode = invitationCode; }
+
+    private String role;
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+
     private String username;
     private String email;
     private String password;

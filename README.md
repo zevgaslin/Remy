@@ -18,6 +18,66 @@ A website that recommends what to cook for the week based on the ingredients you
 - Class diagram (editable): [docs/architecture/Remy-Class-Diagram.drawio](docs/architecture/Remy-Class-Diagram.drawio)
 - Class diagram (PNG): [docs/architecture/Remy-Class-Diagram.png](docs/architecture/Remy-Class-Diagram.png)
 
+## Design patterns
+
+The design-patterns presentation focuses on two implementations: **Strategy** for interchangeable calendar views and **Facade** for recipe retrieval.
+
+### Strategy: interchangeable calendar views
+
+**Problem:** Calendar date calculations and rendering were tied to repeated view-specific `if` branches inside `CalendarPanel`. Supporting another view meant changing both the date-selection logic and the rendering logic.
+
+**Implementation:** [CalendarPanel.jsx](frontend/src/components/CalendarPanel.jsx) defines the `VIEW_STRATEGIES` registry. Each strategy provides an `id`, a display `label`, a `getDays(anchor)` function, and a React `Component`. `CalendarPanelSession` acts as the context: it selects a strategy from the current view, delegates date calculation to it, and renders its component with shared meal data and callbacks.
+
+| View key | Label | Date calculation | Rendering component |
+| --- | --- | --- | --- |
+| `day` | Today | `buildDay`: the selected anchor date | `DayViewStrategy` |
+| `week` | This Week | `buildWeekDays`: seven dates starting at the anchor's week boundary | `MultiDayMealGridStrategy` |
+| `next7` | Next 7 Days | `buildNext7Days`: the anchor date and the following six days | `MultiDayMealGridStrategy` |
+| `month` | Month | `buildMonthDays`: a 42-day grid covering the anchor's month and adjacent dates | `MonthViewStrategy` |
+
+The anchor is the selected calendar date, or today when no date is selected. The registry lets This Week and Next 7 Days reuse the same rendering component while supplying different date algorithms. An unknown view key falls back to the day strategy.
+
+The delegation is equivalent to this simplified excerpt:
+
+```jsx
+const activeStrategy = VIEW_STRATEGIES[view] || VIEW_STRATEGIES.day;
+const days = useMemo(() => activeStrategy.getDays(today), [activeStrategy, today]);
+const ActiveViewComponent = activeStrategy.Component;
+// Render ActiveViewComponent with days, planned meals, and shared callbacks.
+```
+
+**Why Strategy:** The calendar swaps date algorithms and rendering behavior at runtime through a shared contract. A Factory would focus on creating objects; the requirement here is interchangeable behavior. To add a view, supply its date builder and compatible component, then register them in `VIEW_STRATEGIES`. The view buttons are derived from that registry, so the central selection logic does not need another branch.
+
+**Verification:** [CalendarPanel.test.jsx](frontend/src/components/CalendarPanel.test.jsx) exercises switching among all four views and checks the registry keys.
+
+### Facade: simplified recipe retrieval
+
+**Problem:** Moving recipe reads from standard JPA entity fetching to specialized SQL introduced aggregation, JDBC execution, and JSON parsing. Exposing those details to service callers would mix retrieval mechanics into application logic.
+
+**Implementation:** [RecipeReadRepository.java](backend/src/main/java/com/remy/backend/repository/RecipeReadRepository.java) serves as the facade for that read subsystem. It exposes two operations returning `Recipe` objects:
+
+| Operation | Caller-facing behavior | Details hidden by the facade |
+| --- | --- | --- |
+| `list()` | Retrieve the recipe list | SQL aggregation, community ranking, JDBC execution, and result mapping |
+| `findInOrder(ids)` | Retrieve existing recipes in the supplied ID order; an empty input returns an empty list | Parameterized batch lookup, result indexing/reordering, and missing-ID filtering |
+
+Internally, the repository aggregates ingredient and preference-tag rows separately so the full recipe document is transferred once per recipe. It uses `NamedParameterJdbcTemplate` to execute queries and Jackson's `ObjectMapper` to parse stored JSON and rebuild recipe ingredients and tags. It also maps nutrition, ratings, and usage totals into the returned recipes.
+
+[RecipeManagementService.java](backend/src/main/java/com/remy/backend/service/RecipeManagementService.java) uses the facade without managing those steps:
+
+```java
+@Transactional(readOnly = true)
+public List<Recipe> list() {
+    return reads.list();
+}
+```
+
+The service's `get(id)` also delegates to `findInOrder(...)` and handles the application-level not-found response. Writes continue through the JPA repository; the facade encapsulates the specialized read path.
+
+**Why Facade:** A small interface simplifies access to a subsystem with several implementation details. An Adapter would reconcile incompatible interfaces, and a Factory would handle object creation. Here, services need recipe data without coordinating SQL, JDBC, and JSON processing themselves. Retrieval internals can change behind the facade while callers keep using the same operations and return types.
+
+**Verification:** [RecipeReadRepositoryTest.java](backend/src/test/java/com/remy/backend/repository/RecipeReadRepositoryTest.java) compares the read projection with persisted recipe data, including JSON documents, nutrition, ingredients, and tags. It also checks requested-ID ordering and empty input.
+
 ## What's built so far
 
 - **Dashboard homepage**: a meal-planning calendar (This Week / Next 7 Days / Month views, with a scalable set of meal slots — add or remove beyond the default Breakfast/Lunch/Dinner/Snack; for logged-in users the planned recipes and custom meal slots are saved through `/api/users/me/meal-plan`, so they survive a refresh), an "Ingredients" panel (sorted by soonest expiration), and a recipes panel.

@@ -13,8 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Promotes the accounts named in app.admin.usernames (comma-separated) to ADMIN
- * at startup. Registration never grants ADMIN, so this is how the first admin
- * is created. Accounts that do not exist yet are skipped.
+ * at startup. Accounts that do not exist yet are skipped.
  */
 @Component
 public class AdminAccountInitializer implements ApplicationRunner {

@@ -22,24 +22,31 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private static final String TEST_USERNAME = "remy";
-    private static final String TEST_PASSWORD = "remy";
-    private static final String TEST_EMAIL = "remy@example.com";
-
+    private final com.remy.backend.service.AdminInvitationService invitations;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final SessionTokenService tokenService;
 
-    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, SessionTokenService tokenService) {
+    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, SessionTokenService tokenService, com.remy.backend.service.AdminInvitationService invitations) {
+        this.invitations = invitations;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         if (isBlank(request.getUsername()) || isBlank(request.getEmail()) || isBlank(request.getPassword())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Username, email, and password are required."));
+        }
+        request.setEmail(com.remy.backend.service.AdminInvitationService.normalizeEmail(request.getEmail()));
+        com.remy.backend.model.Role role;
+        try {
+            role = request.getRole() == null ? com.remy.backend.model.Role.USER
+                    : com.remy.backend.model.Role.valueOf(request.getRole());
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Choose USER or ADMIN as the account type."));
         }
         if (userRepository.existsByUsername(request.getUsername())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Username is already taken."));
@@ -48,7 +55,16 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Email is already registered."));
         }
 
+        boolean invited = !isBlank(request.getInvitationCode());
+        if (role == com.remy.backend.model.Role.ADMIN && !invited) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "An invitation from a current admin is required."));
+        }
+        if (invited) {
+            invitations.redeem(request.getInvitationCode(), request.getEmail());
+            role = com.remy.backend.model.Role.ADMIN;
+        }
         User user = new User();
+        user.setRole(role);
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
@@ -59,19 +75,6 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-        if (TEST_USERNAME.equals(request.getUsername()) && TEST_PASSWORD.equals(request.getPassword())) {
-            Optional<User> seeded = userRepository.findByUsername(TEST_USERNAME);
-            if (seeded.isPresent()) {
-                return ResponseEntity.ok(toResponse(seeded.get()));
-            }
-
-            User user = new User();
-            user.setUsername(TEST_USERNAME);
-            user.setEmail(TEST_EMAIL);
-            user.setPasswordHash(passwordEncoder.encode(TEST_PASSWORD));
-            return ResponseEntity.ok(toResponse(userRepository.save(user)));
-        }
-
         Optional<User> match = userRepository.findByUsername(request.getUsername());
         if (match.isEmpty() || !passwordEncoder.matches(request.getPassword(), match.get().getPasswordHash())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid username or password."));
