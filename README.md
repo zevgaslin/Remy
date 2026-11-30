@@ -78,6 +78,63 @@ The service's `get(id)` also delegates to `findInOrder(...)` and handles the app
 
 **Verification:** [RecipeReadRepositoryTest.java](backend/src/test/java/com/remy/backend/repository/RecipeReadRepositoryTest.java) compares the read projection with persisted recipe data, including JSON documents, nutrition, ingredients, and tags. It also checks requested-ID ordering and empty input.
 
+## Code smells and refactoring
+
+See the [refactoring log](docs/refactoring-log.md) for five historical entries with before/after code and implementation commit links.
+
+The Code Smells & Refactoring presentation identifies three areas where responsibilities or repeated logic make the code harder to maintain. The table distinguishes changes available on separate branches from refactors present in this checkout.
+
+| Code smell | Affected area | Refactoring | Current status |
+| --- | --- | --- | --- |
+| Feature Envy | Calendar nutrition totals | Move Method to the nutrition module | Implemented on a separate branch; calculation still lives in this checkout's calendar |
+| Long Method | Random recipe selection inside search | Extract Method and delegate selection to PostgreSQL | Implemented |
+| Duplicated Code | Pantry loading in ingredients and recipe views | Extract a shared hook and cached service call | Implemented |
+
+### Feature Envy: calendar nutrition calculations
+
+**Problem:** `getDailyNutritionTotal(...)` in [CalendarPanel.jsx](frontend/src/components/CalendarPanel.jsx) resolves recipes for calendar slots and directly sums their `calories`, `protein`, `carbs`, and `fat` fields. The calendar therefore knows both its own slot structure and the nutrition schema. Changing the nutrient set requires changing calendar code as well as the nutrition module.
+
+**Refactoring on the separate branch:** Apply **Move Method**, following the Information Expert principle. Introduce `sumRecipeNutrition(recipes)` in [nutritionGoals.js](frontend/src/utils/nutritionGoals.js), alongside the existing `NUTRIENTS` definition. Build and sum totals from that definition instead of hardcoding four nutrient fields in the calendar. The calendar would retain responsibility for finding the day's recipes, then delegate the calculation:
+
+```js
+// Proposed delegation after resolving recipes from the day's meal slots:
+return sumRecipeNutrition(plannedRecipes);
+```
+
+**Expected benefit:** Nutrition rules and the nutrient schema have one home, while the calendar handles dates and meal slots. The refactor should preserve totals, missing-nutrition handling, and support for both current and legacy meal-slot keys.
+
+**Current status:** The refactor was implemented in [commit d5ffc63](https://github.com/zevgaslin/Remy/commit/d5ffc63da448cc9480132af5bd0cf526402d7784) on `SCRUM-76-identify-1-code-smell-and-fix-it`. That commit is not an ancestor of this branch: the helper is absent here and field-by-field summation remains in `CalendarPanel.jsx`. The refactoring log records the historical before/after code. Existing nutrition-color and total assertions in [CalendarPanel.test.jsx](frontend/src/components/CalendarPanel.test.jsx) provide regression coverage to preserve when integrating it.
+
+### Long Method: random recipe selection in search
+
+**Problem:** The original `RecipeMatchingService.search()` mixed search orchestration with preference checks, loading candidate IDs, picking a random ID in memory, retrieving the selected recipe, and scoring it. Transferring every candidate ID just to select one also did unnecessary work across the database connection.
+
+**Refactoring implemented:** Apply **Extract Method**. [RecipeMatchingService.java](backend/src/main/java/com/remy/backend/service/RecipeMatchingService.java) delegates the random branch to `randomMatch(ingredients, preferences)`. That helper asks `RecipeQueryRepository.randomId(...)` for one ID, loads the recipe, scores it, and returns an empty list when no candidate matches.
+
+[RecipeQueryRepository.java](backend/src/main/java/com/remy/backend/repository/RecipeQueryRepository.java) performs selection in PostgreSQL:
+
+```sql
+SELECT r.id FROM recipe r
+-- Optional preference filter is parameterized here.
+ORDER BY random() LIMIT 1
+```
+
+**Benefit:** Search orchestration stays shorter, random selection has a focused method, and at most one candidate ID crosses the database boundary. This reduces data transfer; `ORDER BY random()` still requires database work over eligible candidates. The current random path uses the first supplied preference when present.
+
+**Verification:** [PostgresRecipeSearchTest.java](backend/src/test/java/com/remy/backend/controller/PostgresRecipeSearchTest.java) checks that random selection returns one recipe, respects the supplied diet preference, and returns no match for an unavailable preference.
+
+### Duplicated Code: pantry loading across views
+
+**Problem:** `IngredientsPanel` and `useRecipes` previously had separate effects for fetching pantry ingredients and managing loading, failure, and component cleanup. Repeating that lifecycle risked inconsistent behavior and duplicate API requests.
+
+**Refactoring implemented:** Extract [useIngredients.js](frontend/src/hooks/useIngredients.js), used by both [IngredientsPanel.jsx](frontend/src/components/IngredientsPanel.jsx) and [useRecipes.js](frontend/src/hooks/useRecipes.js). The hook owns pantry state, loading/error state, and cleanup that prevents stale requests from updating an inactive consumer. Recipe search derives ingredient names from the returned pantry data.
+
+[ingredientServices.js](frontend/src/services/ingredientServices.js) centralizes the request and a token-scoped cache. Concurrent consumers share a pending promise; successful results are reused for 30 seconds after completion. Failed reads clear the cached entry for retry, and successful ingredient creation, updates, and deletion invalidate it. Token changes prevent one account from reusing another account's cached pantry response.
+
+**Benefit:** Components share one loading implementation and request policy. The hook maintains state per consumer; the service shares requests and cached results rather than acting as a global live state store.
+
+**Verification:** [ingredientServices.cache.test.js](frontend/src/services/ingredientServices.cache.test.js) covers concurrent request sharing, account isolation, expiration, mutation invalidation, failed-read retries, and pending reads completing after invalidation.
+
 ## What's built so far
 
 - **Dashboard homepage**: a meal-planning calendar (This Week / Next 7 Days / Month views, with a scalable set of meal slots — add or remove beyond the default Breakfast/Lunch/Dinner/Snack; for logged-in users the planned recipes and custom meal slots are saved through `/api/users/me/meal-plan`, so they survive a refresh), an "Ingredients" panel (sorted by soonest expiration), and a recipes panel.
