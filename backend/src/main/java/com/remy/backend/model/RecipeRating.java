@@ -13,7 +13,7 @@ import jakarta.persistence.UniqueConstraint;
 
 /** One user's 1–5 star rating of a recipe. Separate from favorite/dislike. */
 @Entity
-@Table(name = "recipe_ratings",
+@Table(name = "nyt_recipe_ratings",
         uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "recipe_id"}))
 public class RecipeRating {
 

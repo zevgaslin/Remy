@@ -15,7 +15,7 @@ import java.time.LocalDate;
 /** A recipe a user has put in one meal slot (e.g. "breakfast") on one calendar day. */
 @Entity
 @Table(
-        name = "planned_meals",
+        name = "nyt_planned_meals",
         uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "plan_date", "slot_id"}))
 public class PlannedMeal {
 

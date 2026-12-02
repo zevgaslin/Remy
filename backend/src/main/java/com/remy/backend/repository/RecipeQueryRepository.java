@@ -20,7 +20,7 @@ public class RecipeQueryRepository {
 
     /** The signed-in user's stars for r, with unrated counted as a neutral 3. */
     private static final String MY_STARS =
-            "COALESCE((SELECT mr.stars FROM recipe_ratings mr WHERE mr.recipe_id=r.id AND mr.user_id=:userId), 3)";
+            "COALESCE((SELECT mr.stars FROM nyt_recipe_ratings mr WHERE mr.recipe_id=r.id AND mr.user_id=:userId), 3)";
 
     public List<Long> search(String query, Set<String> ingredients, Set<String> expiring,
             List<PreferenceCriterion> preferences, boolean requireAll, int limit) {
@@ -45,9 +45,9 @@ public class RecipeQueryRepository {
             parameters.addValue(key, token);
             where.append(" AND (strpos(lower(concat_ws(' ', r.name, r.description, r.cuisine, r.meal_type, r.difficulty)), :")
                     .append(key).append(") > 0")
-                    .append(" OR EXISTS (SELECT 1 FROM recipe_ingredients ki WHERE ki.recipe_id=r.id AND strpos(lower(ki.ingredient_name), :")
+                    .append(" OR EXISTS (SELECT 1 FROM nyt_recipe_ingredients ki WHERE ki.recipe_id=r.id AND strpos(lower(ki.ingredient_name), :")
                     .append(key).append(") > 0)")
-                    .append(" OR EXISTS (SELECT 1 FROM recipe_preference_tags kt WHERE kt.recipe_id=r.id AND strpos(lower(kt.preference_value), :")
+                    .append(" OR EXISTS (SELECT 1 FROM nyt_recipe_preference_tags kt WHERE kt.recipe_id=r.id AND strpos(lower(kt.preference_value), :")
                     .append(key).append(") > 0)")
                     .append(" OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(r.document->'keywords','[]'::jsonb)) kw(value) WHERE strpos(lower(kw.value), :")
                     .append(key).append(") > 0))");
@@ -57,31 +57,31 @@ public class RecipeQueryRepository {
             String name = "preferenceName" + index, value = "preferenceValue" + index++;
             parameters.addValue(name, preference.getName().trim().toLowerCase(Locale.ROOT));
             parameters.addValue(value, preference.getValue().trim().toLowerCase(Locale.ROOT));
-            where.append(" AND EXISTS (SELECT 1 FROM recipe_preference_tags pt WHERE pt.recipe_id=r.id AND lower(pt.preference_name)=:")
+            where.append(" AND EXISTS (SELECT 1 FROM nyt_recipe_preference_tags pt WHERE pt.recipe_id=r.id AND lower(pt.preference_name)=:")
                     .append(name).append(" AND lower(pt.preference_value)=:").append(value).append(")");
         }
         String rank = null;
         if (!ingredients.isEmpty()) {
             parameters.addValue("ingredients", ingredients);
-            where.append(" AND EXISTS (SELECT 1 FROM recipe_ingredients ai WHERE ai.recipe_id=r.id AND ai.normalized_name IN (:ingredients))");
-            rank = "COALESCE((SELECT count(*) FILTER (WHERE mi.normalized_name IN (:ingredients))::numeric / NULLIF(count(*),0) FROM recipe_ingredients mi WHERE mi.recipe_id=r.id AND NOT mi.optional),1.0)";
+            where.append(" AND EXISTS (SELECT 1 FROM nyt_recipe_ingredients ai WHERE ai.recipe_id=r.id AND ai.normalized_name IN (:ingredients))");
+            rank = "COALESCE((SELECT count(*) FILTER (WHERE mi.normalized_name IN (:ingredients))::numeric / NULLIF(count(*),0) FROM nyt_recipe_ingredients mi WHERE mi.recipe_id=r.id AND NOT mi.optional),1.0)";
         }
         if (requireAll) {
-            where.append(" AND NOT EXISTS (SELECT 1 FROM recipe_ingredients missing WHERE missing.recipe_id=r.id AND NOT missing.optional");
+            where.append(" AND NOT EXISTS (SELECT 1 FROM nyt_recipe_ingredients missing WHERE missing.recipe_id=r.id AND NOT missing.optional");
             if (!ingredients.isEmpty()) where.append(" AND (missing.normalized_name IS NULL OR missing.normalized_name NOT IN (:ingredients))");
             where.append(")");
         }
         String expiringRank = null;
         if (!expiring.isEmpty()) {
             parameters.addValue("expiring", expiring);
-            where.append(" AND EXISTS (SELECT 1 FROM recipe_ingredients ei WHERE ei.recipe_id=r.id AND ei.normalized_name IN (:expiring))");
-            expiringRank = "(SELECT count(DISTINCT xi.normalized_name) FROM recipe_ingredients xi WHERE xi.recipe_id=r.id AND xi.normalized_name IN (:expiring))";
+            where.append(" AND EXISTS (SELECT 1 FROM nyt_recipe_ingredients ei WHERE ei.recipe_id=r.id AND ei.normalized_name IN (:expiring))");
+            expiringRank = "(SELECT count(DISTINCT xi.normalized_name) FROM nyt_recipe_ingredients xi WHERE xi.recipe_id=r.id AND xi.normalized_name IN (:expiring))";
         }
         String favoriteRank = null;
         if (favorites != null && !favorites.isEmpty()) {
             parameters.addValue("favorites", favorites);
-            where.append(" AND EXISTS (SELECT 1 FROM recipe_ingredients fi WHERE fi.recipe_id=r.id AND fi.normalized_name IN (:favorites))");
-            favoriteRank = "(SELECT count(DISTINCT fxi.normalized_name) FROM recipe_ingredients fxi WHERE fxi.recipe_id=r.id AND fxi.normalized_name IN (:favorites))";
+            where.append(" AND EXISTS (SELECT 1 FROM nyt_recipe_ingredients fi WHERE fi.recipe_id=r.id AND fi.normalized_name IN (:favorites))");
+            favoriteRank = "(SELECT count(DISTINCT fxi.normalized_name) FROM nyt_recipe_ingredients fxi WHERE fxi.recipe_id=r.id AND fxi.normalized_name IN (:favorites))";
         }
         String ratingOrder = "";
         if (userId != null) {
@@ -93,7 +93,7 @@ public class RecipeQueryRepository {
             }
         }
         rank = rank == null ? RecipeCommunitySql.SCORE : "(" + rank + " + " + RecipeCommunitySql.SCORE + ")";
-        String sql = RecipeCommunitySql.RANKING_CTES + "SELECT r.id FROM recipe r" + RecipeCommunitySql.JOINS + where + " ORDER BY "
+        String sql = RecipeCommunitySql.RANKING_CTES + "SELECT r.id FROM nyt_recipies r" + RecipeCommunitySql.JOINS + where + " ORDER BY "
                 + (expiringRank == null ? "" : expiringRank + " DESC, ")
                 + (favoriteRank == null ? "" : favoriteRank + " DESC, ")
                 + ratingOrder + rank + " DESC, r.name, r.id LIMIT :limit";
@@ -107,10 +107,10 @@ public class RecipeQueryRepository {
         if (preference != null) {
             parameters.addValue("name", preference.getName().trim().toLowerCase(Locale.ROOT));
             parameters.addValue("value", preference.getValue().trim().toLowerCase(Locale.ROOT));
-            where = " WHERE EXISTS (SELECT 1 FROM recipe_preference_tags p WHERE p.recipe_id=r.id"
+            where = " WHERE EXISTS (SELECT 1 FROM nyt_recipe_preference_tags p WHERE p.recipe_id=r.id"
                     + " AND p.preference_name=:name AND p.preference_value=:value)";
         }
-        return jdbc.queryForList("SELECT r.id FROM recipe r" + where + " ORDER BY random() LIMIT 1",
+        return jdbc.queryForList("SELECT r.id FROM nyt_recipies r" + where + " ORDER BY random() LIMIT 1",
                 parameters, Long.class).stream().findFirst();
     }
 
@@ -125,10 +125,10 @@ public class RecipeQueryRepository {
         String order = " ORDER BY " + RecipeCommunitySql.SCORE + " DESC, r.id DESC";
         parameters.addValue("communityUserId", userId == null ? -1L : userId);
         if (userId != null) {
-            where = " WHERE NOT EXISTS (SELECT 1 FROM recipe_preferences rp WHERE rp.recipe_id=r.id AND rp.user_id=:userId)";
+            where = " WHERE NOT EXISTS (SELECT 1 FROM nyt_recipe_preferences rp WHERE rp.recipe_id=r.id AND rp.user_id=:userId)";
             order = " ORDER BY " + MY_STARS + " DESC, " + RecipeCommunitySql.SCORE + " DESC, r.id DESC";
             parameters.addValue("userId",userId);
         }
-        return jdbc.queryForList(RecipeCommunitySql.RANKING_CTES + "SELECT r.id FROM recipe r"+RecipeCommunitySql.JOINS+where+order+" LIMIT :limit OFFSET :offset", parameters, Long.class);
+        return jdbc.queryForList(RecipeCommunitySql.RANKING_CTES + "SELECT r.id FROM nyt_recipies r"+RecipeCommunitySql.JOINS+where+order+" LIMIT :limit OFFSET :offset", parameters, Long.class);
     }
 }

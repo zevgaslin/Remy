@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - "codex/**"
       - setup-maven
   pull_request:
     branches:
