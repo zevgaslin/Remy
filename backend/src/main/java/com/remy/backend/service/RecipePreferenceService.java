@@ -89,7 +89,7 @@ public class RecipePreferenceService {
 
     /** Favorited recipes, the user's highest-rated first, then most recently favorited. */
     @Transactional(readOnly = true)
-    public List<Recipe> favorites(Long userId) {
-        return recipeReads.findInOrder(recipePreferenceRepository.findFavoriteIdsByRating(userId));
+    public List<com.remy.backend.dto.RecipeSummary> favorites(Long userId) {
+        return recipeReads.summariesInOrder(recipePreferenceRepository.findFavoriteIdsByRating(userId));
     }
 }

@@ -1,6 +1,7 @@
 package com.remy.backend.repository;
 
 import com.remy.backend.dto.PreferenceCriterion;
+import com.remy.backend.dto.RecipeSummary;
 import java.util.*;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -119,7 +120,7 @@ public class RecipeQueryRepository {
      * then unrated and 3-star ones, and 1- and 2-star ones last.
      * Within each group, community ratings and distinct users lift recommended recipes.
      */
-    public List<Long> feed(Long userId, int limit, int offset) {
+    public List<RecipeSummary> feed(Long userId, int limit, int offset) {
         var parameters = new MapSqlParameterSource().addValue("limit",limit).addValue("offset",offset);
         String where = "";
         String order = " ORDER BY " + RecipeCommunitySql.SCORE + " DESC, r.id DESC";
@@ -129,6 +130,6 @@ public class RecipeQueryRepository {
             order = " ORDER BY " + MY_STARS + " DESC, " + RecipeCommunitySql.SCORE + " DESC, r.id DESC";
             parameters.addValue("userId",userId);
         }
-        return jdbc.queryForList(RecipeCommunitySql.RANKING_CTES + "SELECT r.id FROM nyt_recipies r"+RecipeCommunitySql.JOINS+where+order+" LIMIT :limit OFFSET :offset", parameters, Long.class);
+        return jdbc.query(RecipeCommunitySql.RANKING_CTES + RecipeReadRepository.SUMMARY_SELECT+RecipeCommunitySql.JOINS+where+order+" LIMIT :limit OFFSET :offset", parameters, RecipeReadRepository::mapSummary);
     }
 }

@@ -1,3 +1,4 @@
+import { getRecipeById } from '../services/recipeServices';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MealEatenControl } from '../context/MealLogContext';
 import { useRecipeHover } from '../hooks/useRecipeHover';
@@ -210,9 +211,34 @@ export function DailyNutritionSummary({ totals, goals = DEFAULT_GOALS, supplemen
   );
 }
 
-function RecipePickerPopup({ x, y, onClose, onSelect }) {
-  const { recipes, loading, error, refresh } = useRecipes(undefined, { mode: 'catalog' });
+export function RecipePickerPopup({ x, y, onClose, onSelect }) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const { recipes, loading, error, refresh, loadMore, hasMore } = useRecipes(undefined, { mode: 'catalog', query: debouncedQuery });
+  const [selectError, setSelectError] = useState(null);
+  const [selecting, setSelecting] = useState(false);
+  const selectController = useRef(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+  useEffect(() => () => selectController.current?.abort(), []);
+  async function selectRecipe(recipe) {
+    if (selecting) return;
+    if (!recipe.summary) { onSelect(recipe); return; }
+    setSelecting(true);
+    setSelectError(null);
+    const controller = new AbortController();
+    selectController.current = controller;
+    try {
+      const full = await getRecipeById(recipe.id, { signal: controller.signal });
+      if (!controller.signal.aborted) onSelect(full);
+    } catch (reason) {
+      if (!controller.signal.aborted) setSelectError(reason.message || 'Could not load recipe. Select it to retry.');
+    } finally {
+      if (!controller.signal.aborted) setSelecting(false);
+    }
+  }
 
   const filteredRecipes = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -286,6 +312,8 @@ function RecipePickerPopup({ x, y, onClose, onSelect }) {
           </button>
         )}
 
+        {selecting && <p role="status">Loading selected recipe...</p>}
+        {selectError && <p role="alert">{selectError}</p>}
         {loading ? (
           <p style={{ fontSize: '0.9rem', color: 'var(--text)' }}>Loading recipes...</p>
         ) : error ? (
@@ -296,7 +324,7 @@ function RecipePickerPopup({ x, y, onClose, onSelect }) {
             </button>
           </div>
         ) : recipes.length === 0 ? (
-          <p>No recipes are available yet.</p>
+          <p>{searchQuery.trim() ? 'No matching recipes found.' : 'No recipes are available yet.'}</p>
         ) : filteredRecipes.length === 0 ? (
           <p>No matching recipes found.</p>
         ) : (
@@ -310,7 +338,7 @@ function RecipePickerPopup({ x, y, onClose, onSelect }) {
                   cursor: 'pointer',
                   fontSize: '0.9rem',
                 }}
-                onClick={() => onSelect(r)}
+                onClick={() => selectRecipe(r)}
                 onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--code-bg)')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
               >
@@ -325,6 +353,7 @@ function RecipePickerPopup({ x, y, onClose, onSelect }) {
             ))}
           </ul>
         )}
+        {hasMore && <button type="button" onClick={loadMore} disabled={loading || searchQuery.trim() !== debouncedQuery}>Load more recipes</button>}
       </div>
     </>
   );

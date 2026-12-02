@@ -10,7 +10,7 @@ import { checkPantryCoverageForRecipeIngredient } from '../utils/unitConversion'
 const FEEDBACK_BY_PREFERENCE = { LIKE: 'favorite', DISLIKE: 'dislike' };
 
 /** Recipe data comes from Spring Boot/Supabase; components own only their form and layout. */
-export function useRecipes(currentUser, { mode = 'feed' } = {}) {
+export function useRecipes(currentUser, { mode = 'feed', query = '' } = {}) {
   const token = currentUser?.token;
   const [recipes, setRecipes] = useState([]);
   const [feedback, setFeedback] = useState({});
@@ -25,6 +25,9 @@ export function useRecipes(currentUser, { mode = 'feed' } = {}) {
   const favoriteFoods = pantryIngredients.filter(item => item.favorite && item.name).map(item => item.name);
   const requestVersion = useRef(0);
   const feedAbort = useRef(null);
+  const nextOffset = useRef(0);
+  const [hasMore, setHasMore] = useState(false);
+  const pageSize = mode === 'catalog' ? 20 : 10;
 
   const invalidateRequests = useCallback(() => {
     requestVersion.current++;
@@ -40,19 +43,24 @@ export function useRecipes(currentUser, { mode = 'feed' } = {}) {
     setError(null);
     try {
       const data = token && mode === 'feed'
-        ? await getRecipeFeed(token, { limit: 10, offset }) : await getAllRecipes({ signal: controller.signal, force });
+        ? await getRecipeFeed(token, { limit: pageSize, offset, signal: controller.signal })
+        : await getAllRecipes({ signal: controller.signal, force, query, limit: pageSize, offset });
       if (version === requestVersion.current) {
-        setRecipes(previous => replace ? data : [...previous, ...data]);
+        nextOffset.current = offset + data.length;
+        setHasMore(data.length === pageSize);
+        setRecipes(previous => replace ? data : [...previous, ...data.filter(row => !previous.some(old => old.id === row.id))]);
       }
     } catch (err) {
       if (version === requestVersion.current) setError(err.message || 'Could not load recipes. Is the backend running?');
     } finally {
       if (version === requestVersion.current) setLoading(false);
     }
-  }, [token, mode]);
+  }, [token, mode, query, pageSize]);
 
   useEffect(() => {
     setRecipes([]);
+    nextOffset.current = 0;
+    setHasMore(false);
     setFeedback({});
     setRatings({});
     setSearchActive(false);
@@ -249,10 +257,20 @@ export function useRecipes(currentUser, { mode = 'feed' } = {}) {
       setFeedback(previous => ({ ...previous, [id]: next }));
       // The feed only shows unrated recipes and the favorites list only liked ones; search keeps every result.
       const leavesList = showingFavorites ? next !== 'favorite' : !searchActive;
-      if (leavesList) setRecipes(previous => previous.filter(recipe => recipe.id !== id));
+      if (leavesList) {
+        if (!showingFavorites && !searchActive && recipes.some(recipe => recipe.id === id)) {
+          nextOffset.current = Math.max(0, nextOffset.current - 1);
+        }
+        setRecipes(previous => previous.filter(recipe => recipe.id !== id));
+      }
     } catch (err) {
       if (version === requestVersion.current) setError(err.message || 'Could not save your recipe reaction.');
     }
+  }
+
+  function loadMore() {
+    if (loading || !hasMore || searchActive || showingFavorites) return;
+    return loadFeed(nextOffset.current, false);
   }
 
   function refresh() {
@@ -302,6 +320,6 @@ export function useRecipes(currentUser, { mode = 'feed' } = {}) {
   return {
     recipes, feedback, ratings, loading, error, searchActive, showingFavorites,
     favoriteFoods, pantryIngredients,
-    search, refresh, showFavorites, setRecipeFeedback, setRecipeRating, addNewRecipe,
+    search, refresh, loadMore, hasMore, showFavorites, setRecipeFeedback, setRecipeRating, addNewRecipe,
   };
 }

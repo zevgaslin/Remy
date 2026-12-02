@@ -139,12 +139,12 @@ public class RecipeMatchingService {
     }
 
     @Transactional(readOnly = true)
-    public List<Recipe> feed(Long userId, int limit, int offset) {
-        return loadInOrder(recipeQueryRepository.feed(userId, Math.max(1, Math.min(limit, 100)), Math.max(0, offset)));
+    public List<com.remy.backend.dto.RecipeSummary> feed(Long userId, int limit, int offset) {
+        return recipeQueryRepository.feed(userId, Math.max(1, Math.min(limit, 100)), Math.max(0, offset));
     }
 
     private List<Recipe> loadInOrder(List<Long> ids) {
-        return recipeReads.findInOrder(ids);
+        return recipeReads.findForMatching(ids);
     }
 
     private RecipeMatchResponse score(

@@ -1,14 +1,16 @@
 import { API_BASE } from './apiBase.js';
 
 const CATALOG_TTL_MS = 30000;
-let catalogCache = null;
-let catalogPending = null;
+const catalogCache = new Map();
+const catalogPending = new Map();
+const detailCache = new Map();
 let catalogGeneration = 0;
 
 export function invalidateRecipeCache() {
   catalogGeneration++;
-  catalogCache = null;
-  catalogPending = null;
+  catalogCache.clear();
+  catalogPending.clear();
+  detailCache.clear();
 }
 
 // Abort one consumer without cancelling the shared request for other mounted components.
@@ -25,10 +27,10 @@ function withConsumerSignal(promise, signal) {
   });
 }
 
-async function fetchCatalog() {
+async function fetchCatalog(query, limit, offset) {
   const timeout = AbortSignal.timeout(15000);
   try {
-    const response = await fetch(`${API_BASE}/recipes`, { signal: timeout });
+    const response = await fetch(`${API_BASE}/recipes/cards?${new URLSearchParams({ query, limit, offset })}`, { signal: timeout });
     if (!response.ok) throw new Error(`Could not load recipes (${response.status}). Please retry.`);
     const recipes = await response.json();
     if (!Array.isArray(recipes)) throw new Error('The server returned an invalid recipe list.');
@@ -40,26 +42,50 @@ async function fetchCatalog() {
   }
 }
 
-export async function getAllRecipes({ signal, force = false } = {}) {
+// Kept as a compatibility name; each call now fetches one bounded page of cards.
+export async function getAllRecipes({ signal, force = false, query = '', limit = 20, offset = 0 } = {}) {
   if (signal?.aborted) throw signal.reason;
-  if (!force && catalogCache && catalogCache.expires > Date.now()) return catalogCache.data;
-  if (!catalogPending) {
+  const key = JSON.stringify([query, limit, offset]);
+  const cached = catalogCache.get(key);
+  if (!force && cached?.expires > Date.now()) return cached.data;
+  if (!catalogPending.has(key)) {
     const generation = catalogGeneration;
-    const promise = fetchCatalog().then(data => {
-      if (generation === catalogGeneration) catalogCache = { data, expires: Date.now() + CATALOG_TTL_MS };
+    const promise = fetchCatalog(query, limit, offset).then(data => {
+      if (generation === catalogGeneration) {
+        if (catalogCache.size >= 100) catalogCache.delete(catalogCache.keys().next().value);
+        catalogCache.set(key, { data, expires: Date.now() + CATALOG_TTL_MS });
+      }
       return data;
-    }).finally(() => {
-      if (catalogPending === promise) catalogPending = null;
-    });
-    catalogPending = promise;
+    }).finally(() => { if (catalogPending.get(key) === promise) catalogPending.delete(key); });
+    catalogPending.set(key, promise);
   }
-  return withConsumerSignal(catalogPending, signal);
+  return withConsumerSignal(catalogPending.get(key), signal);
 }
 
-export async function getRecipeFeed(token, { limit = 10, offset = 0 } = {}) {
+export async function getRecipeById(id, { signal } = {}) {
+  if (signal?.aborted) throw signal.reason;
+  let cached = detailCache.get(id);
+  if (!cached || cached.expires <= Date.now()) {
+    const entry = { expires: Date.now() + CATALOG_TTL_MS };
+    entry.promise = fetch(`${API_BASE}/recipes/${id}`, { signal: AbortSignal.timeout(15000) })
+      .then(async response => {
+        if (!response.ok) throw new Error(`Could not load recipe (${response.status}). Please retry.`);
+        return response.json();
+      }).catch(error => {
+        if (detailCache.get(id) === entry) detailCache.delete(id);
+        throw error;
+      });
+    if (detailCache.size >= 100) detailCache.delete(detailCache.keys().next().value);
+    detailCache.set(id, entry);
+    cached = entry;
+  }
+  return withConsumerSignal(cached.promise, signal);
+}
+
+export async function getRecipeFeed(token, { limit = 10, offset = 0, signal } = {}) {
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   const response = await fetch(`${API_BASE}/recipes/feed?limit=${limit}&offset=${offset}`, {
-    headers,
+    headers, signal,
   });
   const data = await response.json().catch(() => []);
   if (!response.ok) {
