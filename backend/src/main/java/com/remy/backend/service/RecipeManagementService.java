@@ -33,6 +33,11 @@ public class RecipeManagementService {
     }
 
     @Transactional(readOnly = true)
+    public List<com.remy.backend.dto.RecipeSummary> catalog(String query, int limit, int offset) {
+        return reads.catalog(query,limit,offset);
+    }
+
+    @Transactional(readOnly = true)
     public Recipe get(Long id) {
         return reads.findInOrder(List.of(id)).stream().findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found."));

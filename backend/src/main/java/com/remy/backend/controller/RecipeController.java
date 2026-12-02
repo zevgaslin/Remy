@@ -58,6 +58,15 @@ public class RecipeController {
         return recipeManagementService.list();
     }
 
+    /** Bounded public catalog for pickers; full details are loaded by ID. */
+    @GetMapping("/cards")
+    public List<com.remy.backend.dto.RecipeSummary> getRecipeCards(
+            @RequestParam(defaultValue = "") String query,
+            @RequestParam(defaultValue = "20") int limit,
+            @RequestParam(defaultValue = "0") int offset) {
+        return recipeManagementService.catalog(query,limit,offset);
+    }
+
     @GetMapping("/{id}")
     public Recipe getRecipe(@PathVariable Long id) {
         return recipeManagementService.get(id);
@@ -88,7 +97,7 @@ public class RecipeController {
                     .body(Map.of("error", "Log in to match recipes to your pantry and preferences."));
         }
         int safeLimit = Math.max(1, Math.min(limit, 100));
-        return ResponseEntity.ok(recipeMatchingService.findMatchesForUser(userId.get(), safeLimit));
+        return ResponseEntity.ok(recipeMatchingService.findMatchesForUser(userId.get(), safeLimit).stream().map(com.remy.backend.dto.RecipeMatchSummary::from).toList());
     }
 
     /** Works for guests; a logged-in user's star ratings also lift their top-rated recipes. */
@@ -100,7 +109,7 @@ public class RecipeController {
             return ResponseEntity.badRequest().body(Map.of("error", "Search values are required."));
         }
         Long userId = tokenService.resolveUserId(authHeader).orElse(null);
-        return ResponseEntity.ok(recipeMatchingService.search(request, userId));
+        return ResponseEntity.ok(recipeMatchingService.search(request, userId).stream().map(com.remy.backend.dto.RecipeMatchSummary::from).toList());
     }
 
     /** Recipe ID to 1–5 stars for everything the logged-in user has rated. */

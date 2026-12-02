@@ -52,6 +52,35 @@ class PostgresRecipeSearchTest {
                 .containsExactly("Garlic Butter Pasta");
     }
 
+    @Test void recipeCardsAreBoundedSearchableAndKeepFullDetailsBehindTheIdEndpoint() {
+        var first=http.getForObject("/api/recipes/cards?limit=2",Map[].class);
+        var second=http.getForObject("/api/recipes/cards?limit=2&offset=2",Map[].class);
+        assertThat(first).hasSize(2); assertThat(second).hasSize(2);
+        assertThat(Arrays.stream(first).map(r->r.get("id")).toList())
+                .doesNotContainAnyElementsOf(Arrays.stream(second).map(r->r.get("id")).toList());
+        for (var card:first) {
+            assertThat(card).containsEntry("summary",true).doesNotContainKeys("document","instructions","ingredients","preferenceTags");
+            assertThat(((String)card.get("description")).length()).isLessThanOrEqualTo(240);
+        }
+        var matches=http.getForObject("/api/recipes/cards?query={query}&limit=2",Map[].class,"GARLIC BUTTER");
+        assertThat(matches).hasSize(1);
+        assertThat(matches[0]).containsEntry("name","Garlic Butter Pasta");
+        var detail=http.getForObject("/api/recipes/"+matches[0].get("id"),Map.class);
+        assertThat((List)((Map)detail.get("document")).get("instructions")).hasSize(11);
+        assertThat((List)detail.get("ingredients")).hasSize(5);
+        assertThat(http.getForObject("/api/recipes/cards?offset=1000",Map[].class)).isEmpty();
+        assertThat(http.getForObject("/api/recipes/cards?limit=0&offset=-1",Map[].class)).hasSize(1);
+    }
+
+    @Test void feedAndSearchReturnCardsRatherThanRecipeDocuments() {
+        var feed=http.getForObject("/api/recipes/feed?limit=2",Map[].class);
+        assertThat(feed).hasSize(2);
+        for (var card:feed) assertThat(card).containsEntry("summary",true)
+                .doesNotContainKeys("document","instructions","ingredients","preferenceTags");
+        var match=(Map)search(Map.of("query","garlic butter pasta")).get(0).get("recipe");
+        assertThat(match).containsEntry("summary",true).doesNotContainKeys("document","instructions","ingredients");
+    }
+
     private List<Map> search(Map<String,Object> request) {
         var response=http.postForEntity("/api/recipes/search",request,Map[].class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);

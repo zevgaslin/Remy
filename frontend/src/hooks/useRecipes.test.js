@@ -40,7 +40,7 @@ describe('useRecipes', () => {
     const { result } = renderHook(() => useRecipes({ token: 'user-token' }));
     await waitFor(() => expect(result.current.loading).toBe(false));
     await act(async () => { await result.current.search({ query: '  pasta  ', useCurrentIngredients: true }); });
-    expect(recipes.getRecipeFeed).toHaveBeenCalledWith('user-token', { limit: 10, offset: 0 });
+    expect(recipes.getRecipeFeed).toHaveBeenCalledWith('user-token', expect.objectContaining({ limit: 10, offset: 0 }));
     expect(recipes.searchRecipes).toHaveBeenCalledWith(expect.objectContaining({ query: 'pasta', ingredients: ['Garlic'] }));
     expect(result.current.recipes[0]).toMatchObject({ name: 'Garlic Pasta', matchScore: 0, missingIngredients: ['Pasta'] });
     expect(result.current.searchActive).toBe(true);
@@ -246,4 +246,39 @@ describe('useRecipes', () => {
     expect(user.result.current.error).toBe('Could not save your rating.');
     expect(user.result.current.ratings).toEqual({});
   });
+  it('loads bounded guest pages and tracks the server offset independently of displayed items', async () => {
+    const page = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, name: `Recipe ${i}` }));
+    recipes.getAllRecipes.mockResolvedValueOnce(page).mockResolvedValueOnce([{ id: 11, name: 'Next recipe' }]);
+    const { result } = renderHook(() => useRecipes());
+    await waitFor(() => expect(result.current.hasMore).toBe(true));
+    await act(async () => { await result.current.loadMore(); });
+    expect(recipes.getAllRecipes).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 10, offset: 10 }));
+    expect(result.current.recipes).toHaveLength(11);
+    expect(result.current.hasMore).toBe(false);
+  });
+
+  it('discards a late catalog page after the search query changes', async () => {
+    let finish;
+    recipes.getAllRecipes.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
+      .mockResolvedValueOnce([{ id: 2, name: 'Soup' }]);
+    const { result, rerender } = renderHook(({ query }) => useRecipes(undefined, { mode: 'catalog', query }),
+      { initialProps: { query: '' } });
+    rerender({ query: 'soup' });
+    await waitFor(() => expect(result.current.recipes).toEqual([{ id: 2, name: 'Soup' }]));
+    await act(async () => { finish([{ id: 1, name: 'Stale' }]); });
+    expect(result.current.recipes).toEqual([{ id: 2, name: 'Soup' }]);
+  });
+
+  it('does not skip the next feed item when a reaction removes a displayed recipe', async () => {
+    recipes.getRecipeFeed.mockResolvedValueOnce(Array.from({ length: 10 }, (_, i) => ({ id: i + 1 })))
+      .mockResolvedValueOnce([{ id: 11 }]);
+    recipes.likeRecipe.mockResolvedValue({});
+    const { result } = renderHook(() => useRecipes({ token: 'user-token' }));
+    await waitFor(() => expect(result.current.hasMore).toBe(true));
+    await act(async () => { await result.current.setRecipeFeedback(1, 'favorite'); });
+    await act(async () => { await result.current.loadMore(); });
+    expect(recipes.getRecipeFeed).toHaveBeenLastCalledWith('user-token',expect.objectContaining({ offset: 9 }));
+    expect(result.current.recipes.map(recipe => recipe.id)).toEqual([2,3,4,5,6,7,8,9,10,11]);
+  });
+
 });

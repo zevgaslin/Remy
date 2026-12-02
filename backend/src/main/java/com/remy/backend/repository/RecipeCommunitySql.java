@@ -4,19 +4,29 @@ package com.remy.backend.repository;
 final class RecipeCommunitySql {
     private RecipeCommunitySql() {}
 
-    static final String USAGE_CTE = """
+    static final String USAGE_CTE = usageCte("nyt_recipies", "");
+
+    /** Detail and matching reads only count activity for their selected recipes. */
+    static String withUsageFor(String selection) {
+        return "WITH selected_recipes AS (" + selection + "), " +
+            usageCte("selected_recipes", " WHERE recipe_id IN (SELECT id FROM selected_recipes)").substring(5);
+    }
+
+    private static String usageCte(String catalog, String plannedFilter) {
+        return """
         WITH recipe_users AS (
           SELECT DISTINCT cp.user_id, meal.value->>'id' AS recipe_id
           FROM calendar_plan cp CROSS JOIN LATERAL jsonb_each(cp.planned_meals) meal
-          JOIN nyt_recipies catalog ON catalog.id::text=meal.value->>'id'
+          JOIN %s catalog ON catalog.id::text=meal.value->>'id'
             AND (meal.value->'document'->>'id'=catalog.catalog_id OR meal.value->>'name'=catalog.name)
           UNION
-          SELECT user_id, recipe_id::text FROM nyt_planned_meals
+          SELECT user_id, recipe_id::text FROM nyt_planned_meals%s
           UNION
           SELECT log.user_id, log.recipe_id::text FROM meal_log log
-          JOIN nyt_recipies catalog ON catalog.id=log.recipe_id AND catalog.name=log.recipe_name
+          JOIN %s catalog ON catalog.id=log.recipe_id AND catalog.name=log.recipe_name
         )
-        """;
+        """.formatted(catalog, plannedFilter, catalog);
+    }
 
     static final String RANKING_CTES = USAGE_CTE + """
         , community_ratings AS (

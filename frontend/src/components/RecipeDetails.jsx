@@ -1,6 +1,11 @@
+import { useRecipeDetails } from '../hooks/useRecipeDetails';
 import { checkPantryCoverageForRecipeIngredient, formatUnitQuantity } from '../utils/unitConversion';
 
-function RecipeDetails({ recipe, pantryIngredients = [] }) {
+function RecipeDetails({ recipe: initialRecipe, pantryIngredients = [], enabled = true }) {
+  const { recipe, loading, error, retry } = useRecipeDetails(initialRecipe, enabled);
+  if (loading) return <p role="status">Loading recipe...</p>;
+  if (error) return <div role="alert">{error} <button type="button" onClick={retry}>Retry recipe</button></div>;
+  if (!recipe) return null;
   const data = recipe.document || recipe;
   const ingredients = data.ingredients || [];
   const steps = Array.isArray(data.instructions) ? data.instructions : null;

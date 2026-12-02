@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import RecipeDetails from './RecipeDetails';
 import StarRating from './StarRating';
 import RecipeIllustration from './RecipeIllustration';
@@ -18,6 +19,7 @@ function RecipeCard({
   onDislike,
   onRate,
 }) {
+  const [expanded, setExpanded] = useState(false);
   return (
     <div
       className={`recipe-card${feedback === 'favorite' ? ' favorited' : ''}`}
@@ -44,9 +46,9 @@ function RecipeCard({
             Planned or cooked by {recipe.usageCount} {recipe.usageCount === 1 ? 'person' : 'people'}
           </p>
         )}
-        <details className="recipe-expand">
+        <details className="recipe-expand" onToggle={event => setExpanded(event.currentTarget.open)}>
           <summary>View recipe</summary>
-          <RecipeDetails recipe={{ ...recipe, name, instructions }} pantryIngredients={pantryIngredients} />
+          <RecipeDetails recipe={{ ...recipe, name, instructions }} pantryIngredients={pantryIngredients} enabled={expanded} />
         </details>
         {favoriteIngredients.length > 0 && (
           <p className="recipe-favorite-detail">

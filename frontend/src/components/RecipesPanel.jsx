@@ -35,7 +35,7 @@ function RecipesPanel({ currentUser }) {
   const {
     recipes, feedback, ratings, loading, error, searchActive, showingFavorites,
     favoriteFoods = [], pantryIngredients = [],
-    search, refresh, showFavorites, setRecipeFeedback, setRecipeRating, addNewRecipe,
+    search, refresh, loadMore, hasMore, showFavorites, setRecipeFeedback, setRecipeRating, addNewRecipe,
   } = useRecipes(currentUser);
   
   // Search state
@@ -545,6 +545,9 @@ function RecipesPanel({ currentUser }) {
             ))
           )}
         </div>
+      )}
+      {!searchActive && !showingFavorites && hasMore && (
+        <button type="button" onClick={loadMore} disabled={loading}>Load more recipes</button>
       )}
     </section>
   );

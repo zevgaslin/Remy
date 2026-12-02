@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { getAllRecipes, invalidateRecipeCache, createRecipe } from './recipeServices';
+import { getAllRecipes, invalidateRecipeCache, createRecipe, getRecipeById } from './recipeServices';
 const response = data => ({ ok: true, json: async () => data });
 
 beforeEach(() => {
@@ -70,4 +70,29 @@ describe('public recipe catalog cache', () => {
     expect(await getAllRecipes()).toEqual([{ id: 4 }]);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
+  it('keys catalog pages by query, limit and offset', async () => {
+    fetch.mockResolvedValueOnce(response([{ id: 1 }])).mockResolvedValueOnce(response([{ id: 2 }]))
+      .mockResolvedValueOnce(response([{ id: 3 }]));
+    await getAllRecipes({ query: 'soup', limit: 10 });
+    await getAllRecipes({ query: 'soup', limit: 10, offset: 10 });
+    await getAllRecipes({ query: 'pasta', limit: 10 });
+    expect(await getAllRecipes({ query: 'soup', limit: 10 })).toEqual([{ id: 1 }]);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(new URL(fetch.mock.calls[1][0]).searchParams.get('offset')).toBe('10');
+  });
+
+  it('shares detail requests, retries failures and invalidates details after writes', async () => {
+    fetch.mockRejectedValueOnce(new Error('Unavailable'));
+    await expect(getRecipeById(9)).rejects.toThrow('Unavailable');
+    fetch.mockResolvedValueOnce(response({ id: 9, document: { instructions: [] } }));
+    const results = await Promise.all([getRecipeById(9), getRecipeById(9)]);
+    expect(results[0]).toEqual(results[1]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    fetch.mockResolvedValueOnce(response({ id: 10 }));
+    await createRecipe({ name: 'New recipe', instructions: [] });
+    fetch.mockResolvedValueOnce(response({ id: 9, name: 'Updated' }));
+    expect(await getRecipeById(9)).toMatchObject({ name: 'Updated' });
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
 });

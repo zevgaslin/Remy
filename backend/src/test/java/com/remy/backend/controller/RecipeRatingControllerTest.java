@@ -168,6 +168,11 @@ class RecipeRatingControllerTest {
         List<Long> catalog = java.util.Arrays.stream(http.getForObject("/api/recipes", Map[].class))
                 .map(recipe -> ((Number) recipe.get("id")).longValue()).toList();
         assertThat(catalog.indexOf(used)).isLessThan(catalog.indexOf(unused));
+        var pickerPage=http.getForObject("/api/recipes/cards?query="+token+"&limit=1",Map[].class);
+        var pickerNext=http.getForObject("/api/recipes/cards?query="+token+"&limit=1&offset=1",Map[].class);
+        assertThat(pickerPage).hasSize(1);
+        assertThat(((Number)pickerPage[0].get("id")).longValue()).isEqualTo(used);
+        assertThat(((Number)pickerNext[0].get("id")).longValue()).isEqualTo(unused);
         assertThat(feedIds(new HttpHeaders()).indexOf(used)).isLessThan(feedIds(new HttpHeaders()).indexOf(unused));
     }
 
