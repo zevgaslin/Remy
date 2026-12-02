@@ -13,7 +13,7 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(
-        name = "recipe_preferences",
+        name = "nyt_recipe_preferences",
         uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "recipe_id"}))
 public class RecipePreference {
 

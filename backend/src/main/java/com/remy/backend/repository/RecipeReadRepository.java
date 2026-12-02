@@ -14,14 +14,14 @@ public class RecipeReadRepository {
         SELECT r.*,
           COALESCE((SELECT jsonb_agg(jsonb_build_object(
             'id', i.id, 'name', i.ingredient_name, 'quantity', i.quantity, 'unit', i.unit, 'optional', i.optional)
-            ORDER BY i.id) FROM recipe_ingredients i WHERE i.recipe_id=r.id), '[]'::jsonb) AS ingredient_rows,
+            ORDER BY i.id) FROM nyt_recipe_ingredients i WHERE i.recipe_id=r.id), '[]'::jsonb) AS ingredient_rows,
           COALESCE((SELECT jsonb_agg(jsonb_build_object(
             'id', t.id, 'name', t.preference_name, 'value', t.preference_value)
-            ORDER BY t.id) FROM recipe_preference_tags t WHERE t.recipe_id=r.id), '[]'::jsonb) AS tag_rows,
-          (SELECT round(avg(rr.stars)::numeric, 1) FROM recipe_ratings rr WHERE rr.recipe_id=r.id) AS rating_average,
-          (SELECT count(*) FROM recipe_ratings rr WHERE rr.recipe_id=r.id) AS rating_count,
+            ORDER BY t.id) FROM nyt_recipe_preference_tags t WHERE t.recipe_id=r.id), '[]'::jsonb) AS tag_rows,
+          (SELECT round(avg(rr.stars)::numeric, 1) FROM nyt_recipe_ratings rr WHERE rr.recipe_id=r.id) AS rating_average,
+          (SELECT count(*) FROM nyt_recipe_ratings rr WHERE rr.recipe_id=r.id) AS rating_count,
           (SELECT count(*) FROM recipe_users ru WHERE ru.recipe_id=r.id::text) AS usage_count
-        FROM recipe r
+        FROM nyt_recipies r
         """ + RecipeCommunitySql.JOINS;
     private final NamedParameterJdbcTemplate jdbc;
     private final ObjectMapper mapper;

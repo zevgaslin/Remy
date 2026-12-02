@@ -139,8 +139,8 @@ class RecipeRatingControllerTest {
         long used = createRecipe("Zulu " + token, token);
         HttpHeaders planner = register();
         Map<String, Object> meals = Map.of(
-                "2030-03-04::lunch", Map.of("id", used, "name", "Lunch"),
-                "2030-03-05::dinner", Map.of("id", used, "name", "Dinner"));
+                "2030-03-04::lunch", Map.of("id", used, "name", "Zulu " + token),
+                "2030-03-05::dinner", Map.of("id", used, "name", "Zulu " + token));
         saveCalendar(planner, meals, 0);
         saveCalendar(planner, meals, 1);
         // The relational meal planner is counted too, without duplicating the account.

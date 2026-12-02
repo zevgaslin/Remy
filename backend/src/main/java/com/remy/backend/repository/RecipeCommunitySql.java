@@ -8,17 +8,20 @@ final class RecipeCommunitySql {
         WITH recipe_users AS (
           SELECT DISTINCT cp.user_id, meal.value->>'id' AS recipe_id
           FROM calendar_plan cp CROSS JOIN LATERAL jsonb_each(cp.planned_meals) meal
+          JOIN nyt_recipies catalog ON catalog.id::text=meal.value->>'id'
+            AND (meal.value->'document'->>'id'=catalog.catalog_id OR meal.value->>'name'=catalog.name)
           UNION
-          SELECT user_id, recipe_id::text FROM planned_meals
+          SELECT user_id, recipe_id::text FROM nyt_planned_meals
           UNION
-          SELECT user_id, recipe_id::text FROM meal_log WHERE recipe_id IS NOT NULL
+          SELECT log.user_id, log.recipe_id::text FROM meal_log log
+          JOIN nyt_recipies catalog ON catalog.id=log.recipe_id AND catalog.name=log.recipe_name
         )
         """;
 
     static final String RANKING_CTES = USAGE_CTE + """
         , community_ratings AS (
           SELECT recipe_id, (sum(stars) - 3.0 * count(*)) / (count(*) + 5.0) AS quality
-          FROM recipe_ratings WHERE user_id <> :communityUserId GROUP BY recipe_id
+          FROM nyt_recipe_ratings WHERE user_id <> :communityUserId GROUP BY recipe_id
         ), community_usage AS (
           SELECT recipe_id, count(*) AS users FROM recipe_users
           WHERE user_id <> :communityUserId GROUP BY recipe_id

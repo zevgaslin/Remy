@@ -15,6 +15,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
+@jakarta.persistence.Table(name = "nyt_recipies")
 public class Recipe {
 
     @Column(unique = true)
@@ -38,6 +39,7 @@ public class Recipe {
     @Column(name = "instruction_text", columnDefinition = "text")
     private String instructions;
 
+    @Column(columnDefinition = "text")
     private String description;
     private String cuisine;
     private String mealType;

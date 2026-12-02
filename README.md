@@ -184,6 +184,8 @@ The calendar recipe picker loads recipes from the backend; signed-in users’ se
 Runs on http://localhost:8080. Check http://localhost:8080/api/health. All application data is stored in Supabase PostgreSQL. Connection settings are in `backend/src/main/resources/application.yml`; set `SUPABASE_DATABASE_URL`, `SUPABASE_DATABASE_USERNAME`, and `SUPABASE_DATABASE_PASSWORD` to override them. Keep credentials in environment variables or the gitignored `application-secrets.properties`. Legacy `data.sql` initialization is disabled. Existing H2 files are not used or automatically migrated.
 Password is RemyDatabas
 
+Recipe endpoints use only `nyt_recipies` through both JPA and SQL (list, details, feed, search, pantry matching, and random selection). On startup Hibernate creates the NYT-specific ingredient, tag, rating, preference, and planned-meal tables; `NytRecipeProjection` fills missing ingredient/tag projections from the imported JSONB documents, including normalization of Schema.org diet names such as `VegetarianDiet`. Restart the backend after updating the code to initialize these projections. Existing legacy recipe tables and their interactions are retained separately, so overlapping numeric recipe IDs cannot attach old favorites or ratings to NYT recipes.
+
 **Frontend** (from `frontend/`):
 ``` 
 npm install

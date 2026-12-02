@@ -22,6 +22,36 @@ class PostgresRecipeSearchTest {
     @Autowired JdbcTemplate jdbc;
     @BeforeEach void loadRecipes() throws Exception { catalog.importFolder(Path.of("src/test/resources/recipes")); }
 
+    @Autowired com.remy.backend.service.NytRecipeProjection nytProjection;
+
+    @Test void legacyCatalogNeverAppearsInListSearchRandomFeedOrDetails() {
+        jdbc.execute("CREATE TABLE IF NOT EXISTS recipe (id bigint primary key, name text)");
+        jdbc.update("INSERT INTO recipe(id,name) VALUES (99999999,'Legacy Only Recipe') ON CONFLICT DO NOTHING");
+        assertThat(search(Map.of("query","Legacy Only Recipe"))).isEmpty();
+        assertThat(Arrays.asList(http.getForObject("/api/recipes",Map[].class)))
+                .noneMatch(r -> "Legacy Only Recipe".equals(r.get("name")));
+        assertThat(Arrays.asList(http.getForObject("/api/recipes/feed?limit=100",Map[].class)))
+                .noneMatch(r -> "Legacy Only Recipe".equals(r.get("name")));
+        assertThat(names(search(Map.of("random",true)))).doesNotContain("Legacy Only Recipe");
+        assertThat(http.getForEntity("/api/recipes/99999999",Map.class).getStatusCode().value()).isEqualTo(404);
+    }
+
+    @Test void directlyImportedNytDocumentsGainSearchableIngredientsAndTagsOnce() throws Exception {
+        Long id=jdbc.queryForObject("SELECT id FROM nyt_recipies WHERE name='Garlic Butter Pasta'",Long.class);
+        jdbc.update("DELETE FROM nyt_recipe_ingredients WHERE recipe_id=?",id);
+        jdbc.update("DELETE FROM nyt_recipe_preference_tags WHERE recipe_id=?",id);
+        jdbc.update("UPDATE nyt_recipies SET document=jsonb_set(document,'{preferenceTags}', '[{\"name\":\"diet\",\"value\":\"VegetarianDiet\"}]'::jsonb) WHERE id=?",id);
+        nytProjection.run(null);
+        Long ingredientId=jdbc.queryForObject("SELECT min(id) FROM nyt_recipe_ingredients WHERE recipe_id=?",Long.class,id);
+        nytProjection.run(null);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM nyt_recipe_ingredients WHERE recipe_id=?",Long.class,id)).isEqualTo(5);
+        assertThat(jdbc.queryForObject("SELECT min(id) FROM nyt_recipe_ingredients WHERE recipe_id=?",Long.class,id)).isEqualTo(ingredientId);
+        assertThat(names(search(Map.of("query","garlic butter pasta","preferences",
+                List.of(Map.of("name","diet","value","vegetarian")),
+                "ingredients",List.of("pastas","cloves of garlic","butter","parmesan"),"requireAllIngredients",true))))
+                .containsExactly("Garlic Butter Pasta");
+    }
+
     private List<Map> search(Map<String,Object> request) {
         var response=http.postForEntity("/api/recipes/search",request,Map[].class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
@@ -55,7 +85,7 @@ class PostgresRecipeSearchTest {
         assertThat(search(Map.of("query","%"))).isEmpty();
     }
     @Test void searchesJsonKeywordsAndCombinesDietWithKeyword() {
-        jdbc.update("UPDATE recipe SET document=jsonb_set(document,'{keywords}','[\"weeknight-special\"]'::jsonb) WHERE name='Garlic Butter Pasta'");
+        jdbc.update("UPDATE nyt_recipies SET document=jsonb_set(document,'{keywords}','[\"weeknight-special\"]'::jsonb) WHERE name='Garlic Butter Pasta'");
         assertThat(names(search(Map.of("query","weeknight-special")))).containsExactly("Garlic Butter Pasta");
         assertThat(search(Map.of("query","chicken","preferences",List.of(Map.of("name","diet","value","vegetarian"))))).isEmpty();
     }
