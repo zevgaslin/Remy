@@ -147,6 +147,7 @@
 }
 
 .notifications-sidebar {
+  overscroll-behavior: contain;
   position: fixed;
   top: 0;
   right: 0;
@@ -303,6 +304,10 @@
 }
 
 .auth-modal-backdrop {
+  box-sizing: border-box;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   position: fixed;
   inset: 0;
   background: var(--backdrop);
@@ -313,7 +318,13 @@
 }
 
 .auth-modal {
-  width: 340px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 388px;
   max-width: calc(100vw - 32px);
   background: var(--bg);
   border-radius: 12px;
@@ -1002,8 +1013,6 @@
 
 .supplement-modal {
   width: 480px;
-  max-height: 90vh;
-  overflow-y: auto;
 }
 
 .supplement-presets {
@@ -2267,6 +2276,8 @@ body.is-dragging-ingredient * {
    ========================================================================== */
 
 .recipe-modal-backdrop {
+  box-sizing: border-box;
+  overscroll-behavior: contain;
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -2279,6 +2290,10 @@ body.is-dragging-ingredient * {
 }
 
 .recipe-modal {
+  max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   width: 90%;
   max-width: 800px;
   margin-bottom: 32px;
@@ -2589,7 +2604,9 @@ body.is-dragging-ingredient * {
 
   .recipe-modal {
     width: 100%;
-    min-height: 100%;
+    min-height: 0;
+    max-height: 100vh;
+    max-height: 100dvh;
     margin: 0;
     padding: 20px 16px;
     border-radius: 0;

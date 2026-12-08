@@ -697,19 +697,23 @@ describe('CalendarPanel serving size updates', () => {
       expect(screen.getByText('Fat: 30g')).toBeInTheDocument();
     });
 
-    expect(saveCalendar).toHaveBeenCalledWith(
-      'user-token',
-      expect.objectContaining({
-        plannedMeals: {
-          [`${todayKey}::breakfast`]: expect.objectContaining({
-            id: 12,
-            name: 'Protein Pancakes',
-            plannedServings: 3,
-          }),
-        },
-      }),
-    );
-    expect(plannedMealsSubject.getPlannedMeals()[`${todayKey}::breakfast`].plannedServings).toBe(3);
+    // React can commit the nutrition display before the hook's passive effect
+    // publishes the saved plan to the shopping cart's shared subject.
+    await waitFor(() => {
+      expect(saveCalendar).toHaveBeenCalledWith(
+        'user-token',
+        expect.objectContaining({
+          plannedMeals: {
+            [`${todayKey}::breakfast`]: expect.objectContaining({
+              id: 12,
+              name: 'Protein Pancakes',
+              plannedServings: 3,
+            }),
+          },
+        }),
+      );
+      expect(plannedMealsSubject.getPlannedMeals()[`${todayKey}::breakfast`].plannedServings).toBe(3);
+    });
   });
 });
 

@@ -250,11 +250,21 @@ Saves include a revision to prevent stale tabs from silently overwriting newer p
 
 In Pantry → Add Ingredient → Scan Barcode, point the camera at a UPC/EAN food barcode or type the printed digits and select Look up barcode. ZXing runs on the device (including UPC-E expansion); it requests the rear camera when available. Camera access requires HTTPS or localhost. Closing Scan, closing the dialog, or reading a barcode stops the camera. Only the barcode is used for the external lookup; images are not uploaded.
 
-The authenticated `GET /api/products/barcode/{barcode}` endpoint looks up Open Food Facts product data. It accepts 8, 12, 13, or 14 digits, keeps leading zeroes, identifies Remy with a custom User-Agent, applies connection/read timeouts, and caches up to 256 successful lookups for 24 hours. Unknown products and unavailable upstream requests return actionable errors; manual entry remains available. No API key is required. `app.open-food-facts.base-url` can override the upstream host for development.
+The authenticated `GET /api/products/barcode/{barcode}` endpoint searches USDA FoodData Central Branded Foods. It accepts 8, 12, 13, or 14 digits and verifies the returned product's GTIN/UPC exactly, allowing standard leading-zero padding. It never substitutes a fuzzy search result. The most recently published exact search result is retrieved through the food-details endpoint and verified again. Successful lookups are cached for 24 hours (up to 256 entries), with connection/read timeouts and manual entry for missing products or upstream failures. `app.usda.base-url` overrides the upstream host for tests/development.
 
-The returned `nutritionPer100` values are for the product as sold, per 100 g or 100 ml. The pantry form converts them to per g or per ml (dividing by 100), fills the quantity from a recognizable package size, and lets the user edit the amount remaining and enter an expiration date. Kilograms/liters are converted to grams/milliliters; simple multipacks such as 6 × 125 g use the combined quantity. Missing, ambiguous, or incompatible sizes leave quantity blank for manual entry. Explicit product or serving units suggest the nutrition basis; if unavailable, the user must choose g or ml from the label before saving. Users should review the imported values against their label. Missing/invalid nutrients remain blank, never assumed zero; available kJ energy is converted to kcal. Serving size and package quantity are displayed separately and do not silently become the amount eaten or the amount in the pantry. Choosing a different kind of pantry unit clears imported nutrition to prevent incorrect totals.
+USDA `foodNutrients` are per **100 grams**, including liquid products. Per-serving `labelNutrients` are not used as per-100g data. The form divides imported calories/macros by 100 to store nutrition per gram, preserves zero and unknown separately, and allows editing before saving. A liquid package's ml quantity is not assumed to be grams; enter its weight instead. To use a different nutrition unit, clear the imported values with the manual-entry button and enter nutrition for that unit. Missing nutrients remain blank. Data source: [USDA FoodData Central](https://fdc.nal.usda.gov/), public domain/CC0. Tests use mocked USDA responses rather than real credentials or the public API.
 
-Product data attribution: [Open Food Facts](https://world.openfoodfacts.org), [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). The scanned form links to the source product. Data is crowdsourced and may be incomplete; edits in Remy do not modify Open Food Facts. Automated lookup tests use fixtures, not the public API.
+### USDA API key
+
+Get a free key from [USDA](https://fdc.nal.usda.gov/api-key-signup/). For local development, put it in `api keys/application-secrets.properties` at the repository root:
+
+```properties
+USDA_API_KEY=your_actual_key
+```
+
+The file is ignored by Git. An example and README are tracked in the same folder. Spring loads it when the backend starts from either the repository root or `backend/`; restart the backend after editing it. Other future local API credentials belong in that same private file. Do not add keys to frontend code or `VITE_` variables.
+
+For the hosted website, set `USDA_API_KEY` in Render → **remy-backend** → Environment and restart/redeploy that backend. Server environment variables override the local file; Docker does not copy the local key folder into the image. Missing or invalid keys and rate limits produce manual-entry errors without exposing credentials.
 
 ### Editing pantry ingredients
 

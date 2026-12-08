@@ -143,13 +143,14 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
         <div role="tabpanel" id="ingredient-manual-panel" aria-labelledby="ingredient-manual-tab" hidden={activeTab !== 'manual'}>
         {scannedProduct && <aside className="barcode-product-note" role="status">
           <strong>Food found{scannedProduct.brand ? ` · ${scannedProduct.brand}` : ''}</strong>
-          <p>Review the name and nutrition against your label. Values were imported per 100 g or 100 ml and converted to per {unit || 'g / ml'}. Enter how many {unit || 'g / ml'} you have.</p>
+          <p>Review the name and nutrition against your label. Values were imported per 100 {scannedProduct.basisUnit || 'g / ml'} and converted to per {unit || 'g / ml'}. Enter how many {unit || 'g / ml'} you have.</p>
           {scannedProduct.packageSize && <p>Package: {scannedProduct.packageSize}</p>}
           <p>{scannedProduct.hasPackageAmount ? 'Quantity starts with the full package size. Edit it to the amount remaining if the package is partially used.' : 'Package quantity could not be determined for this nutrition unit. Enter the amount you have.'}</p>
+          {scannedProduct.basisUnit === 'g' && <p>USDA nutrition is per 100 g, including drinks. Use the food’s weight in grams; milliliters are not interchangeable with grams.</p>}
           {scannedProduct.servingSize && <p>Label serving: {scannedProduct.servingSize}</p>}
           {!scannedProduct.basisUnit && <p>Choose whether the nutrition label is per 100 g or per 100 ml below.</p>}
           {NUTRITION_FIELDS.some(({key}) => scannedProduct.nutritionPer100?.[key] == null) && <p>Some nutrition values are missing. Blank fields stay unknown; fill them from the label if available.</p>}
-          <a href={scannedProduct.sourceUrl} target="_blank" rel="noreferrer">Source: Open Food Facts (ODbL)</a>
+          <a href={scannedProduct.sourceUrl} target="_blank" rel="noreferrer">Source: USDA FoodData Central</a>
           <button type="button" onClick={() => { setScannedProduct(null); setUnit(''); setQuantity('1'); setNutrition({ calories: '', protein: '', carbs: '', fat: '' }); }}>Use a different unit and enter nutrition manually</button>
         </aside>}
         <form onSubmit={handleSubmit} className="auth-form">
@@ -174,8 +175,8 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
             Unit
             {scannedProduct ? <select value={unit} onChange={event => { setUnit(event.target.value); setQuantity(''); }} required>
               <option value="">Choose the nutrition label basis</option>
-              <option value="g">g — label nutrition per 100 g</option>
-              <option value="ml">ml — label nutrition per 100 ml</option>
+              {(!scannedProduct.basisUnit || scannedProduct.basisUnit === 'g') && <option value="g">g — label nutrition per 100 g</option>}
+              {(!scannedProduct.basisUnit || scannedProduct.basisUnit === 'ml') && <option value="ml">ml — label nutrition per 100 ml</option>}
             </select> : <>
               <input type="text" list="pantry-unit-options" placeholder="e.g. lb, g, cup, oz, can, each" value={unit}
                 onChange={event => setUnit(event.target.value)} required />

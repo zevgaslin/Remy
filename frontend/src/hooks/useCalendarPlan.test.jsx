@@ -55,3 +55,25 @@ it('blocks edits after load failure and detects conflicting saves', async () => 
   await act(async () => { await result.current.commit(saved); });
   expect(result.current.failure.conflict).toBe(true);
 });
+
+it('publishes serving changes to the shared plan only after the server saves them', async () => {
+  const key = '2026-11-01::lunch';
+  const original = { ...saved, plannedMeals: { [key]: { id: 7, name: 'Soup', plannedServings: 1 } } };
+  const updated = { ...original, revision: 5,
+    plannedMeals: { [key]: { ...original.plannedMeals[key], plannedServings: 3 } } };
+  getCalendar.mockResolvedValue(original);
+  let resolveSave;
+  saveCalendar.mockImplementationOnce(() => new Promise(resolve => { resolveSave = resolve; }));
+  const { result } = renderHook(() => useCalendarPlan(user));
+  await waitFor(() => expect(plannedMealsSubject.getPlannedMeals()[key]?.plannedServings).toBe(1));
+  let pendingSave;
+  act(() => { pendingSave = result.current.commit({ ...updated, revision: 4 }); });
+  expect(result.current.saving).toBe(true);
+  expect(plannedMealsSubject.getPlannedMeals()[key].plannedServings).toBe(1);
+  await act(async () => { resolveSave(updated); await pendingSave; });
+  await waitFor(() => {
+    expect(result.current.plannedMeals[key].plannedServings).toBe(3);
+    expect(plannedMealsSubject.getPlannedMeals()[key].plannedServings).toBe(3);
+  });
+  expect(saveCalendar).toHaveBeenCalledWith(user.token, { ...updated, revision: 4 });
+});

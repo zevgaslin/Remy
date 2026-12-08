@@ -6,7 +6,7 @@ import { lookupBarcode, startBarcodeReader } from '../services/barcodeServices';
 import { createIngredient } from '../services/ingredientServices';
 vi.mock('../services/barcodeServices', async original => ({ ...await original(), lookupBarcode: vi.fn(), startBarcodeReader: vi.fn() }));
 vi.mock('../services/ingredientServices', () => ({ createIngredient: vi.fn() }));
-const product = { barcode: '3017620422003', name: 'Hazelnut spread', brand: 'Example', packageSize: '400 g', servingSize: '15 g', basisUnit: 'g', nutritionPer100: { calories: 540, protein: 6, carbs: 58, fat: null }, sourceUrl: 'https://world.openfoodfacts.org/product/3017620422003' };
+const product = { barcode: '3017620422003', name: 'Hazelnut spread', brand: 'Example', packageSize: '400 g', servingSize: '15 g', basisUnit: 'g', nutritionPer100: { calories: 540, protein: 6, carbs: 58, fat: null }, sourceUrl: 'https://fdc.nal.usda.gov/food-details/123456/nutrients' };
 let detect;
 let stop;
 beforeEach(() => {
@@ -90,4 +90,17 @@ it('aborts lookup when leaving Scan and ignores a late response', async () => {
   expect(signal.aborted).toBe(true);
   await act(async () => resolve(product));
   expect(screen.getByLabelText('Name')).toHaveValue('');
+});
+
+it('keeps USDA drink nutrition on a gram basis instead of assuming a density', async () => {
+  lookupBarcode.mockResolvedValue({ ...product, name: 'Juice', packageSize: '1 L', servingSize: '240 ml',
+    basisUnit: 'g', nutritionPer100: { calories: 40, protein: 0, carbs: 10, fat: 0 } });
+  open();
+  fireEvent.change(screen.getByLabelText('Barcode number'), { target: { value: product.barcode } });
+  fireEvent.click(screen.getByRole('button', { name: 'Look up barcode' }));
+  await waitFor(() => expect(screen.getByLabelText('Unit')).toHaveValue('g'));
+  expect(screen.getByLabelText('Quantity')).toHaveValue(null);
+  expect(screen.getByLabelText('Calories')).toHaveValue(0.4);
+  expect(screen.queryByRole('option', { name: /per 100 ml/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Source: USDA FoodData Central' })).toHaveAttribute('href', product.sourceUrl);
 });

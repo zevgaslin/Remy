@@ -16,6 +16,8 @@ services:
         sync: false
       - key: APP_CORS_ALLOWED_ORIGINS
         sync: false
+      - key: USDA_API_KEY
+        sync: false
       - key: APP_ADMIN_USERNAMES
         sync: false
 
