@@ -270,6 +270,80 @@ Usage is derived from persisted calendar plans, meal plans, and food logs; multi
 
 Guest browsing and the calendar picker use `GET /api/recipes/cards?query=&limit=20&offset=0`, which returns bounded recipe summaries (maximum 100 per request). The picker searches recipe names on the server after a 250 ms debounce. Community ratings and distinct-user usage rank the complete matching set before pagination, preserving the previous picker ordering; Load more requests the next 20 results. Signed-in suggestions use the paginated `/api/recipes/feed` endpoint; feeds, favorites, and search results now return summaries marked `summary: true`, without full documents, directions, or ingredient arrays. Card descriptions are limited to 240 characters.
 
-Expanding a card or selecting a calendar meal fetches `/api/recipes/{id}`. The calendar stores the full selected snapshot so existing cooking, grocery, and nutrition behavior is preserved. Public page requests and detail requests are deduplicated and cached for 30 seconds; writes invalidate these caches. The legacy full `/api/recipes` endpoint remains available for compatibility, but ordinary browsing and the calendar picker no longer use it.
+Expanding a card or selecting a calendar meal fetches `/api/recipes/{id}`. The calendar stores the full selected snapshot so existing cooking, grocery, and nutrition behavior is preserved. Public page requests and detail requests are deduplicated and cached for 30 seconds; writes invalidate these caches. The legacy full `/api/recipes
+` endpoint remains available for compatibility, but ordinary browsing and the calendar picker no longer use it.
+
+## Testing reports
+
+Generated on `2026-12-08` from commit `281fcf8` (`main`).
+
+### Backend testing report
+
+**Commands run** (from `backend/`):
+- `python3 -m unittest discover -s scripts -p "test*nutrition*.py"`
+- `./mvnw --batch-mode clean verify` (Temurin JDK 17)
+
+#### Test execution summary
+
+| Suite | Runner | Total | Passed | Failed | Errors | Skipped |
+| --- | --- | --- | --- | --- | --- | --- |
+| Nutrition scripts (`scripts/test*nutrition*.py`) | Python `unittest` | 13 | 13 | 0 | 0 | 0 |
+| Java unit tests (6 classes) | JUnit 5 / Surefire | 54 | 54 | 0 | 0 | 0 |
+| Java PostgreSQL integration tests (13 classes) | JUnit 5 / `embedded-postgres` | 68 | 0 | 0 | 68\* | 0 |
+| **Total backend** | | **135** | **67** | **0** | **68\*** | **0** |
+
+\*All 68 integration test errors occurred during `io.zonky.test:embedded-postgres` startup (`initdb` failed with `shmget: Operation not permitted`) because the local sandbox restricts SysV shared memory. No test assertions failed. Running `./mvnw clean verify` in an unsandboxed shell with JDK 17+ (or in GitHub Actions `backend-ci.yml`) runs all 122 Java tests and enforces the 55% JaCoCo line-coverage check.
+
+#### Passing backend test suites
+
+- **Python nutrition tests (13/13 passed, 0.009s):** `test_ingredient_nutrition.py` (7), `test_recipe_nutrition_calculation.py` (6).
+- **Java unit tests (54/54 passed):** `GroceryListRulesTest` (24), `IngredientNameNormalizerTest` (18), `RecipeCatalogServiceTest` (5), `UserTest` (3), `OpenFoodFactsServiceTest` (3), `BarcodeProductControllerTest` (1).
+- **Blocked `embedded-postgres` integration suites (13 classes, 68 tests):** `CrudApiControllerTest` (16), `PostgresRecipeSearchTest` (13), `AuthControllerTest` (9), `RecipeRatingControllerTest` (8), `NutritionGoalsControllerTest` (5), `GroceryListControllerTest` (3), `MealPlanControllerTest` (3), `WeeklyRecapControllerTest` (3), `CalendarPlanControllerTest` (2), `RecipeTextMigrationTest` (2), `SeedDataIntegrationTest` (2), `RecipeReadRepositoryTest` (1), `WebsiteRecipeBatchTest` (1).
+
+#### JaCoCo code coverage (unit tests only, 99 classes analyzed)
+
+| Metric | Covered | Total | Coverage |
+| --- | --- | --- | --- |
+| Instructions | 2,726 | 12,050 | 22.62% |
+| Branches | 140 | 1,058 | 13.23% |
+| Lines | 430 | 2,129 | 20.20% |
+| Complexity | 126 | 1,118 | 11.27% |
+| Methods | 79 | 581 | 13.60% |
+| Classes | 19 | 99 | 19.19% |
+
+*Coverage reflects the 54 unit tests that executed; full bundle coverage (55% minimum line gate in `pom.xml`) requires running the 13 `embedded-postgres` integration suites outside the sandbox.*
+
+### Frontend testing report
+
+**Command run** (from `frontend/`):
+- `npx vitest run --coverage` (Vitest `5.0.1`, V8 coverage, `jsdom` environment)
+
+#### Test execution summary
+
+| Metric | Result |
+| --- | --- |
+| Test files | 34 / 34 passed |
+| Individual tests | 269 / 269 passed (0 failed, 0 skipped) |
+| Duration | 4.99s |
+
+#### V8 code coverage summary
+
+| Directory | Files | Statements | Branches | Functions | Lines |
+| --- | --- | --- | --- | --- | --- |
+| `src` | 4 | 50.00% | 100.00% | 50.00% | 50.00% |
+| `src/components` | 27 | 88.80% | 82.58% | 87.70% | 90.47% |
+| `src/context` | 5 | 91.82% | 84.71% | 85.00% | 94.05% |
+| `src/hooks` | 9 | 87.08% | 77.07% | 84.68% | 88.92% |
+| `src/pages` | 8 | 49.06% | 39.08% | 57.89% | 51.19% |
+| `src/services` | 11 | 61.26% | 54.65% | 59.56% | 65.71% |
+| `src/utils` | 12 | 70.30% | 72.02% | 80.65% | 73.00% |
+| **All files** | **76** | **79.94% (2,412/3,017)** | **74.54% (1,819/2,440)** | **81.07% (724/893)** | **82.32% (2,091/2,540)** |
+
+#### Notes
+
+- All 34 test suites passed, with the largest coverage in `CalendarPanel.test.jsx` (37 tests), `RecipesPanel.test.jsx` (20), `useRecipes.test.js` (19), `recipeIllustration.test.js` (19), `packageQuantity.test.js` (16), `IngredientsPanel.test.jsx` (15), `App.test.jsx` (13), `NutritionGoalsCard.test.jsx` (12), and `WeeklyRecap.test.jsx` (11).
+- Non-failing React `act(...)` warnings were emitted during `GroceryList.test.jsx`, `RecipesPanel.test.jsx`, `WeeklyRecap.test.jsx`, and `NotificationBell.test.jsx`.
+- Vitest logged a minor version skew warning between `vitest@5.0.1` (`frontend/package.json`) and `@vitest/coverage-v8@5.1.0` (root `package.json`).
+
 
 Feed ranking and summary projection execute in one database query. Detail, matching, and favorite reads do not repeat community ranking; their usage aggregation is restricted to the selected recipe IDs. Matching still loads quantities and tags internally so pantry and dietary scoring remain server-side.
