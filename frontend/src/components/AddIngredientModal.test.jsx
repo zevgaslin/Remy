@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import AddIngredientModal from './AddIngredientModal';
+import * as ingredientServices from '../services/ingredientServices';
+import { buildStandardDietIngredients } from '../utils/standardDiet';
 vi.mock('../services/barcodeServices', async original => ({ ...await original(), startBarcodeReader: vi.fn().mockResolvedValue({ stop: vi.fn() }) }));
 
 let getUserMedia;
@@ -59,4 +61,23 @@ it('explains denied permission and allows retry', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Try camera again' }));
   await screen.findByText(/Camera is live/);
   expect(getUserMedia).toHaveBeenCalledTimes(2);
+});
+
+it('auto-populates Standard Diet ingredients when "Standard Diet" is typed into Name', async () => {
+  const expectedItems = buildStandardDietIngredients();
+  let nextId = 1;
+  const createSpy = vi.spyOn(ingredientServices, 'createIngredient').mockImplementation(async (_token, item) => ({
+    id: nextId++,
+    ...item,
+  }));
+  const onAdded = vi.fn();
+
+  render(<AddIngredientModal token="test" onClose={vi.fn()} onAdded={onAdded} />);
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Standard Diet' } });
+
+  await waitFor(() => expect(onAdded).toHaveBeenCalledTimes(1));
+  expect(createSpy).toHaveBeenCalledTimes(expectedItems.length);
+  const added = onAdded.mock.calls[0][0];
+  expect(added).toHaveLength(expectedItems.length);
+  expect(added.every((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.expirationDate) && item.quantity > 0)).toBe(true);
 });
