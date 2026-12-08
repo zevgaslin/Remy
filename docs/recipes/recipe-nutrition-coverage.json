@@ -1,0 +1,11 @@
+{
+  "summary": {
+    "recipes": 1001,
+    "all_ingredients_matched": 1001,
+    "all_required_matched": 1001,
+    "recipes_without_ingredients": 0,
+    "ingredient_rows": 11340,
+    "matched_rows": 11340
+  },
+  "detail": "Snapshot before quantity calculation. Per-recipe calculated results are in recipe-nutrition-calculation-report.json."
+}

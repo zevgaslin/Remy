@@ -1,0 +1,1273 @@
+[
+  {
+    "discontinuedDate": "",
+    "foodComponents": [],
+    "foodAttributes": [
+      {
+        "id": 3243008,
+        "value": 5,
+        "name": "Nutrient Added",
+        "foodAttributeType": {
+          "id": 998,
+          "name": "Update Log",
+          "description": "Changes that were made to this food"
+        }
+      },
+      {
+        "id": 3243009,
+        "value": 6,
+        "name": "Nutrient Removed",
+        "foodAttributeType": {
+          "id": 998,
+          "name": "Update Log",
+          "description": "Changes that were made to this food"
+        }
+      }
+    ],
+    "foodPortions": [],
+    "fdcId": 2676978,
+    "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES PEPPERS IN ADOBO",
+    "publicationDate": "11/16/2023",
+    "foodNutrients": [
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1258,
+          "number": "606",
+          "name": "Fatty acids, total saturated",
+          "rank": 9700,
+          "unitName": "g"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625288,
+        "amount": 0.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1005,
+          "number": "205",
+          "name": "Carbohydrate, by difference",
+          "rank": 1110,
+          "unitName": "g"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625276,
+        "amount": 13.33
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 2000,
+          "number": "269",
+          "name": "Total Sugars",
+          "rank": 1510,
+          "unitName": "g"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625278,
+        "amount": 6.67
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1087,
+          "number": "301",
+          "name": "Calcium, Ca",
+          "rank": 5300,
+          "unitName": "mg"
+        },
+        "foodNutrientDerivation": {
+          "id": 75,
+          "code": "LCCD",
+          "description": "Calculated from a daily value percentage per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625280,
+        "amount": 0.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1114,
+          "number": "328",
+          "name": "Vitamin D (D2 + D3)",
+          "rank": 8700,
+          "unitName": "\u00b5g"
+        },
+        "foodNutrientDerivation": {
+          "id": 75,
+          "code": "LCCD",
+          "description": "Calculated from a daily value percentage per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625284,
+        "amount": 0.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1093,
+          "number": "307",
+          "name": "Sodium, Na",
+          "rank": 5800,
+          "unitName": "mg"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625283,
+        "amount": 800.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1235,
+          "number": "539",
+          "name": "Sugars, added",
+          "rank": 1540,
+          "unitName": "g"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625285,
+        "amount": 0.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1253,
+          "number": "601",
+          "name": "Cholesterol",
+          "rank": 15700,
+          "unitName": "mg"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625286,
+        "amount": 0.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1008,
+          "number": "208",
+          "name": "Energy",
+          "rank": 300,
+          "unitName": "kcal"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625277,
+        "amount": 67.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1079,
+          "number": "291",
+          "name": "Fiber, total dietary",
+          "rank": 1200,
+          "unitName": "g"
+        },
+        "foodNutrientDerivation": {
+          "id": 73,
+          "code": "LCSL",
+          "description": "Calculated from a less than value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625279,
+        "amount": 3.3
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1004,
+          "number": "204",
+          "name": "Total lipid (fat)",
+          "rank": 800,
+          "unitName": "g"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625275,
+        "amount": 0.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1257,
+          "number": "605",
+          "name": "Fatty acids, total trans",
+          "rank": 15400,
+          "unitName": "g"
+        },
+        "foodNutrientDerivation": {
+          "id": 70,
+          "code": "LCCS",
+          "description": "Calculated from value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625287,
+        "amount": 0.0
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1003,
+          "number": "203",
+          "name": "Protein",
+          "rank": 600,
+          "unitName": "g"
+        },
+        "foodNutrientDerivation": {
+          "id": 73,
+          "code": "LCSL",
+          "description": "Calculated from a less than value per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625274,
+        "amount": 3.33
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1089,
+          "number": "303",
+          "name": "Iron, Fe",
+          "rank": 5400,
+          "unitName": "mg"
+        },
+        "foodNutrientDerivation": {
+          "id": 75,
+          "code": "LCCD",
+          "description": "Calculated from a daily value percentage per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625281,
+        "amount": 2.4
+      },
+      {
+        "type": "FoodNutrient",
+        "nutrient": {
+          "id": 1092,
+          "number": "306",
+          "name": "Potassium, K",
+          "rank": 5700,
+          "unitName": "mg"
+        },
+        "foodNutrientDerivation": {
+          "id": 75,
+          "code": "LCCD",
+          "description": "Calculated from a daily value percentage per serving size measure",
+          "foodNutrientSource": {
+            "id": 9,
+            "code": "12",
+            "description": "Manufacturer's analytical; partial documentation"
+          }
+        },
+        "id": 33625282,
+        "amount": 467.0
+      }
+    ],
+    "dataType": "Branded",
+    "foodClass": "Branded",
+    "shortDescription": "",
+    "modifiedDate": "1/28/2022",
+    "availableDate": "1/28/2022",
+    "brandOwner": "Conservas La Costena S.A.",
+    "brandName": "LA COSTENA",
+    "dataSource": "LI",
+    "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+    "gtinUpc": "076397004129",
+    "householdServingFullText": "2 pieces",
+    "ingredients": "WATER, CHIPOTLE PEPPERS, ONIONS, VINEGAR, TOMATO PASTE, IODIZED SALT, DRIED PEPPERS, SUGAR, SOYBEAN OIL, SPICES.",
+    "marketCountry": "United States",
+    "servingSize": 30.0,
+    "servingSizeUnit": "GRM",
+    "packageWeight": "12 oz/340 g",
+    "foodUpdateLog": [
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 2676978,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES PEPPERS IN ADOBO",
+        "publicationDate": "11/16/2023",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "shortDescription": "",
+        "modifiedDate": "1/28/2022",
+        "availableDate": "1/28/2022",
+        "brandOwner": "Conservas La Costena S.A.",
+        "brandName": "LA COSTENA",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 pieces",
+        "ingredients": "WATER, CHIPOTLE PEPPERS, ONIONS, VINEGAR, TOMATO PASTE, IODIZED SALT, DRIED PEPPERS, SUGAR, SOYBEAN OIL, SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "GRM",
+        "packageWeight": "12 oz/340 g"
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 2420534,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES PEPPERS IN ADOBO",
+        "publicationDate": "12/22/2022",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "shortDescription": "",
+        "modifiedDate": "1/28/2022",
+        "availableDate": "1/28/2022",
+        "brandOwner": "Conservas La Costena S.A.",
+        "brandName": "LA COSTENA",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 pieces",
+        "ingredients": "WATER, CHIPOTLE PEPPERS, ONIONS, VINEGAR, TOMATO PASTE, IODIZED SALT, DRIED PEPPERS, SUGAR, SOYBEAN OIL, SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "g",
+        "packageWeight": "12 oz/340 g"
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 2209786,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES PEPPERS IN ADOBO",
+        "publicationDate": "1/6/2022",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "modifiedDate": "11/29/2021",
+        "availableDate": "11/29/2021",
+        "brandOwner": "Conservas La Costena S.A.",
+        "brandName": "LA COSTENA",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 pieces",
+        "ingredients": "WATER, CHIPOTLE PEPPERS, ONIONS, VINEGAR, TOMATO PASTE, IODIZED SALT, DRIED PEPPERS, SUGAR, SOYBEAN OIL, SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "g",
+        "packageWeight": "12 OZ/340 g"
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 2198329,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES PEPPERS IN ADOBO",
+        "publicationDate": "12/30/2021",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "modifiedDate": "11/29/2021",
+        "availableDate": "11/29/2021",
+        "brandOwner": "Conservas La Costena S.A.",
+        "brandName": "LA COSTENA",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 pieces",
+        "ingredients": "WATER, CHIPOTLE PEPPERS, ONIONS, VINEGAR, TOMATO PASTE, IODIZED SALT, DRIED PEPPERS, SUGAR, SOYBEAN OIL, SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "packageWeight": "12 OZ/340 g"
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 2024627,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES",
+        "publicationDate": "10/28/2021",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "modifiedDate": "4/14/2020",
+        "availableDate": "4/14/2020",
+        "brandOwner": "Conservas La Costena S.A.",
+        "brandName": "LA COSTENA",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 PEPPERS WITH SAUCE",
+        "ingredients": "CHIPOTLE PEPPERS, WATER, VINEGAR, TOMATOES, ONIONS, IODIZED SALT, SUGAR, PAPRIKA, SOYBEAN OIL AND SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "g",
+        "packageWeight": "12 oz/340 g",
+        "notaSignificantSourceOf": "NOT A SIGNIFICANT SOURCE OF SATURATED FAT, TRANS FAT, CHOLESTEROL, VITAMIN C AND CALCIUM."
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 1489711,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES",
+        "publicationDate": "3/19/2021",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "modifiedDate": "4/14/2020",
+        "availableDate": "4/14/2020",
+        "brandOwner": "Conservas La Costena S.A.",
+        "brandName": "LA COSTENA",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 PEPPERS WITH SAUCE",
+        "ingredients": "CHIPOTLE PEPPERS, WATER, VINEGAR, TOMATOES, ONIONS, IODIZED SALT, SUGAR, PAPRIKA, SOYBEAN OIL AND SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "g"
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 1197667,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES",
+        "publicationDate": "2/26/2021",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "modifiedDate": "4/14/2020",
+        "availableDate": "4/14/2020",
+        "brandOwner": "Conservas La Costena S.A.",
+        "brandName": "LA COSTENA",
+        "subbrandName": "",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 PEPPERS WITH SAUCE",
+        "ingredients": "CHIPOTLE PEPPERS, WATER, VINEGAR, TOMATOES, ONIONS, IODIZED SALT, SUGAR, PAPRIKA, SOYBEAN OIL AND SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "g",
+        "packageWeight": "",
+        "notaSignificantSourceOf": ""
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 1108172,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES",
+        "publicationDate": "11/13/2020",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "modifiedDate": "4/14/2020",
+        "availableDate": "4/14/2020",
+        "brandOwner": "Conservas La Costena S.A.",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 PEPPERS WITH SAUCE",
+        "ingredients": "CHIPOTLE PEPPERS, WATER, VINEGAR, TOMATOES, ONIONS, IODIZED SALT, SUGAR, PAPRIKA, SOYBEAN OIL AND SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "g"
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "fdcId": 820578,
+        "description": "CHIPOTLES PEPPERS IN ADOBO SAUCE, CHIPOTLES",
+        "publicationDate": "5/28/2020",
+        "dataType": "Branded",
+        "foodClass": "Branded",
+        "modifiedDate": "4/14/2020",
+        "availableDate": "4/14/2020",
+        "brandOwner": "Conservas La Costena S.A.",
+        "dataSource": "LI",
+        "brandedFoodCategory": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 PEPPERS WITH SAUCE",
+        "ingredients": "CHIPOTLE PEPPERS, WATER, VINEGAR, TOMATOES, ONIONS, IODIZED SALT, SUGAR, PAPRIKA, SOYBEAN OIL AND SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "g"
+      },
+      {
+        "discontinuedDate": "",
+        "foodAttributes": [],
+        "modifiedDate": "7/14/2017",
+        "availableDate": "7/14/2017",
+        "brandOwner": "Conservas La Costena S.A.",
+        "dataSource": "LI",
+        "gpcCategoryGroup": "Pickles, Olives, Peppers & Relishes",
+        "gtinUpc": "076397004129",
+        "householdServingFullText": "2 PEPPERS WITH SAUCE",
+        "ingredients": "CHIPOTLE PEPPERS, WATER, VINEGAR, TOMATOES, ONIONS, IODIZED SALT, SUGAR, PAPRIKA, SOYBEAN OIL AND SPICES.",
+        "marketCountry": "United States",
+        "servingSize": 30.0,
+        "servingSizeUnit": "g",
+        "fdcId": 386452,
+        "description": "CHIPOTLE PEPPERS IN ADOBO SAUCE",
+        "publicationDate": "4/1/2019",
+        "workingFoodId": 45065068,
+        "dataType": "Branded",
+        "foodClass": "Branded"
+      }
+    ],
+    "labelNutrients": {
+      "fat": {
+        "value": 0.0
+      },
+      "saturatedFat": {
+        "value": 0.0
+      },
+      "transFat": {
+        "value": 0.0
+      },
+      "cholesterol": {
+        "value": 0.0
+      },
+      "sodium": {
+        "value": 240
+      },
+      "carbohydrates": {
+        "value": 4.0
+      },
+      "fiber": {
+        "value": 0.99
+      },
+      "sugars": {
+        "value": 2.0
+      },
+      "protein": {
+        "value": 0.999
+      },
+      "vitaminD": {
+        "value": 0.0
+      },
+      "calcium": {
+        "value": 0.0
+      },
+      "iron": {
+        "value": 0.72
+      },
+      "potassium": {
+        "value": 140
+      },
+      "addedSugar": {
+        "value": 0.0
+      },
+      "calories": {
+        "value": 20.1
+      }
+    },
+    "_source_dataset": "USDA FoodData Central Branded API snapshot 2026-12-07"
+  },
+  {
+    "fdcId": 2553098,
+    "description": "NUTRITIONAL YEAST",
+    "dataType": "Branded",
+    "gtinUpc": "077890499160",
+    "publishedDate": "2023-05-25",
+    "brandOwner": "Wegmans Food Markets, Inc. ",
+    "brandName": "WEGMANS",
+    "ingredients": "DRIED YEAST. VITAMINS & MINERALS: NIACIN, PYRIDOXINE HYDROCHLORIDE, THIAMIN HYDROCHLORIDE, RIBOFLAVIN, FOLIC ACID, CYANOCOBALAMIN.",
+    "marketCountry": "United States",
+    "foodCategory": "Baking Additives & Extracts",
+    "modifiedDate": "2023-03-16",
+    "dataSource": "LI",
+    "packageWeight": "5.25 OZ/149 g",
+    "servingSizeUnit": "GRM",
+    "servingSize": 5.0,
+    "householdServingFullText": "1 Tbsp",
+    "shortDescription": "",
+    "tradeChannels": [
+      "NO_TRADE_CHANNEL"
+    ],
+    "allHighlightFields": "<b>Ingredients</b>: DRIED <em>YEAST</em>. VITAMINS & MINERALS: NIACIN, PYRIDOXINE HYDROCHLORIDE, THIAMIN HYDROCHLORIDE, RIBOFLAVIN, FOLIC ACID, CYANOCOBALAMIN.",
+    "score": 1699.6306,
+    "microbes": [],
+    "foodNutrients": [
+      {
+        "nutrient": {
+          "id": 1003,
+          "name": "Protein",
+          "number": "203",
+          "unitName": "G"
+        },
+        "amount": 60.0
+      },
+      {
+        "nutrient": {
+          "id": 1004,
+          "name": "Total lipid (fat)",
+          "number": "204",
+          "unitName": "G"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1005,
+          "name": "Carbohydrate, by difference",
+          "number": "205",
+          "unitName": "G"
+        },
+        "amount": 40.0
+      },
+      {
+        "nutrient": {
+          "id": 1008,
+          "name": "Energy",
+          "number": "208",
+          "unitName": "KCAL"
+        },
+        "amount": 400
+      },
+      {
+        "nutrient": {
+          "id": 2000,
+          "name": "Total Sugars",
+          "number": "269",
+          "unitName": "G"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1079,
+          "name": "Fiber, total dietary",
+          "number": "291",
+          "unitName": "G"
+        },
+        "amount": 20.0
+      },
+      {
+        "nutrient": {
+          "id": 1087,
+          "name": "Calcium, Ca",
+          "number": "301",
+          "unitName": "MG"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1089,
+          "name": "Iron, Fe",
+          "number": "303",
+          "unitName": "MG"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1092,
+          "name": "Potassium, K",
+          "number": "306",
+          "unitName": "MG"
+        },
+        "amount": 2200.0
+      },
+      {
+        "nutrient": {
+          "id": 1093,
+          "name": "Sodium, Na",
+          "number": "307",
+          "unitName": "MG"
+        },
+        "amount": 200
+      },
+      {
+        "nutrient": {
+          "id": 1110,
+          "name": "Vitamin D (D2 + D3), International Units",
+          "number": "324",
+          "unitName": "IU"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1165,
+          "name": "Thiamin",
+          "number": "404",
+          "unitName": "MG"
+        },
+        "amount": 62.0
+      },
+      {
+        "nutrient": {
+          "id": 1166,
+          "name": "Riboflavin",
+          "number": "405",
+          "unitName": "MG"
+        },
+        "amount": 64.0
+      },
+      {
+        "nutrient": {
+          "id": 1167,
+          "name": "Niacin",
+          "number": "406",
+          "unitName": "MG"
+        },
+        "amount": 360
+      },
+      {
+        "nutrient": {
+          "id": 1175,
+          "name": "Vitamin B-6",
+          "number": "415",
+          "unitName": "MG"
+        },
+        "amount": 72.0
+      },
+      {
+        "nutrient": {
+          "id": 1177,
+          "name": "Folate, total",
+          "number": "417",
+          "unitName": "UG"
+        },
+        "amount": 2820.0
+      },
+      {
+        "nutrient": {
+          "id": 1178,
+          "name": "Vitamin B-12",
+          "number": "418",
+          "unitName": "UG"
+        },
+        "amount": 150
+      },
+      {
+        "nutrient": {
+          "id": 1186,
+          "name": "Folic acid",
+          "number": "431",
+          "unitName": "UG"
+        },
+        "amount": 4700.0
+      },
+      {
+        "nutrient": {
+          "id": 1253,
+          "name": "Cholesterol",
+          "number": "601",
+          "unitName": "MG"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1257,
+          "name": "Fatty acids, total trans",
+          "number": "605",
+          "unitName": "G"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1258,
+          "name": "Fatty acids, total saturated",
+          "number": "606",
+          "unitName": "G"
+        },
+        "amount": 0.0
+      }
+    ],
+    "finalFoodInputFoods": [],
+    "foodMeasures": [],
+    "foodAttributes": [],
+    "foodAttributeTypes": [],
+    "foodVersionIds": [],
+    "_source_dataset": "USDA FoodData Central Branded search API snapshot 2026-12-07"
+  },
+  {
+    "fdcId": 2735979,
+    "description": "Kellogg's Rice Krispies Cereal .62oz",
+    "dataType": "Branded",
+    "gtinUpc": "00038000005657",
+    "publishedDate": "2025-06-19",
+    "brandOwner": "WK KELLOGG CO",
+    "brandName": "Kellogg's",
+    "ingredients": "INGREDIENTS: RICE, SUGAR, CONTAINS 2% OR LESS OF salt, malt flavor.  VITAMINS AND MINERALS: Iron (ferric phosphate), niacinamide, vitamin B6 (pyridoxine hydrochloride), vitamin B2 (riboflavin), vitamin B1 (thiamin hydrochloride), folic acid, vitamin D3, vitamin B12.",
+    "marketCountry": "United States",
+    "foodCategory": "Processed Cereal Products",
+    "modifiedDate": "2025-01-24",
+    "dataSource": "GDSN",
+    "packageWeight": "0.62 ONZ",
+    "servingSizeUnit": "GRM",
+    "servingSize": 18.0,
+    "householdServingFullText": "1 Container",
+    "gpcClassCode": 50221200,
+    "shortDescription": "Rice Krispies Cereal",
+    "preparationStateCode": "UNPREPARED",
+    "tradeChannels": [
+      "FOOD_SERVICE",
+      "ONLINE",
+      "VENDING"
+    ],
+    "allHighlightFields": "<b>Ingredients</b>: INGREDIENTS: <em>RICE</em>, SUGAR, CONTAINS 2% OR LESS OF salt, malt flavor.  VITAMINS AND MINERALS: Iron",
+    "score": 222.18279,
+    "microbes": [],
+    "foodNutrients": [
+      {
+        "nutrient": {
+          "id": 1003,
+          "name": "Protein",
+          "number": "203",
+          "unitName": "G"
+        },
+        "amount": 6.6
+      },
+      {
+        "nutrient": {
+          "id": 1004,
+          "name": "Total lipid (fat)",
+          "number": "204",
+          "unitName": "G"
+        },
+        "amount": 0.6
+      },
+      {
+        "nutrient": {
+          "id": 1005,
+          "name": "Carbohydrate, by difference",
+          "number": "205",
+          "unitName": "G"
+        },
+        "amount": 89.4
+      },
+      {
+        "nutrient": {
+          "id": 1008,
+          "name": "Energy",
+          "number": "208",
+          "unitName": "KCAL"
+        },
+        "amount": 387
+      },
+      {
+        "nutrient": {
+          "id": 2000,
+          "name": "Total Sugars",
+          "number": "269",
+          "unitName": "G"
+        },
+        "amount": 10.8
+      },
+      {
+        "nutrient": {
+          "id": 1079,
+          "name": "Fiber, total dietary",
+          "number": "291",
+          "unitName": "G"
+        },
+        "amount": 0.7
+      },
+      {
+        "nutrient": {
+          "id": 1087,
+          "name": "Calcium, Ca",
+          "number": "301",
+          "unitName": "MG"
+        },
+        "amount": 9.5
+      },
+      {
+        "nutrient": {
+          "id": 1089,
+          "name": "Iron, Fe",
+          "number": "303",
+          "unitName": "MG"
+        },
+        "amount": 28.0
+      },
+      {
+        "nutrient": {
+          "id": 1092,
+          "name": "Potassium, K",
+          "number": "306",
+          "unitName": "MG"
+        },
+        "amount": 90.0
+      },
+      {
+        "nutrient": {
+          "id": 1093,
+          "name": "Sodium, Na",
+          "number": "307",
+          "unitName": "MG"
+        },
+        "amount": 502
+      },
+      {
+        "nutrient": {
+          "id": 1114,
+          "name": "Vitamin D (D2 + D3)",
+          "number": "328",
+          "unitName": "UG"
+        },
+        "amount": 7.5
+      },
+      {
+        "nutrient": {
+          "id": 1165,
+          "name": "Thiamin",
+          "number": "404",
+          "unitName": "MG"
+        },
+        "amount": 0.9
+      },
+      {
+        "nutrient": {
+          "id": 1166,
+          "name": "Riboflavin",
+          "number": "405",
+          "unitName": "MG"
+        },
+        "amount": 0.98
+      },
+      {
+        "nutrient": {
+          "id": 1167,
+          "name": "Niacin",
+          "number": "406",
+          "unitName": "MG"
+        },
+        "amount": 12.0
+      },
+      {
+        "nutrient": {
+          "id": 1175,
+          "name": "Vitamin B-6",
+          "number": "415",
+          "unitName": "MG"
+        },
+        "amount": 1.28
+      },
+      {
+        "nutrient": {
+          "id": 1177,
+          "name": "Folate, total",
+          "number": "417",
+          "unitName": "UG"
+        },
+        "amount": 500
+      },
+      {
+        "nutrient": {
+          "id": 1178,
+          "name": "Vitamin B-12",
+          "number": "418",
+          "unitName": "UG"
+        },
+        "amount": 1.8
+      },
+      {
+        "nutrient": {
+          "id": 1186,
+          "name": "Folic acid",
+          "number": "431",
+          "unitName": "UG"
+        },
+        "amount": 299
+      },
+      {
+        "nutrient": {
+          "id": 1235,
+          "name": "Sugars, added",
+          "number": "539",
+          "unitName": "G"
+        },
+        "amount": 10.5
+      },
+      {
+        "nutrient": {
+          "id": 1253,
+          "name": "Cholesterol",
+          "number": "601",
+          "unitName": "MG"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1257,
+          "name": "Fatty acids, total trans",
+          "number": "605",
+          "unitName": "G"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1258,
+          "name": "Fatty acids, total saturated",
+          "number": "606",
+          "unitName": "G"
+        },
+        "amount": 0.2
+      }
+    ],
+    "finalFoodInputFoods": [],
+    "foodMeasures": [],
+    "foodAttributes": [],
+    "foodAttributeTypes": [],
+    "foodVersionIds": [],
+    "_source_dataset": "USDA FoodData Central Branded search API snapshot 2026-12-07"
+  },
+  {
+    "fdcId": 2432530,
+    "description": "FREEZE DRIED RASPBERRIES",
+    "dataType": "Branded",
+    "gtinUpc": "099482453145",
+    "publishedDate": "2022-12-22",
+    "brandOwner": "Whole Foods Market, Inc.",
+    "brandName": "365 EVERYDAY VALUE",
+    "ingredients": "RASPBERRIES.",
+    "marketCountry": "United States",
+    "foodCategory": "Wholesome Snacks",
+    "modifiedDate": "2021-11-12",
+    "dataSource": "LI",
+    "packageWeight": "1 oz/28 g",
+    "servingSizeUnit": "g",
+    "servingSize": 28.0,
+    "householdServingFullText": "1 BAG",
+    "shortDescription": "",
+    "tradeChannels": [
+      "NO_TRADE_CHANNEL"
+    ],
+    "allHighlightFields": "<b>Ingredients</b>: <em>RASPBERRIES</em>.",
+    "score": 1852.1327,
+    "microbes": [],
+    "foodNutrients": [
+      {
+        "nutrient": {
+          "id": 1003,
+          "name": "Protein",
+          "number": "203",
+          "unitName": "G"
+        },
+        "amount": 7.14
+      },
+      {
+        "nutrient": {
+          "id": 1004,
+          "name": "Total lipid (fat)",
+          "number": "204",
+          "unitName": "G"
+        },
+        "amount": 1.79
+      },
+      {
+        "nutrient": {
+          "id": 1005,
+          "name": "Carbohydrate, by difference",
+          "number": "205",
+          "unitName": "G"
+        },
+        "amount": 85.7
+      },
+      {
+        "nutrient": {
+          "id": 1008,
+          "name": "Energy",
+          "number": "208",
+          "unitName": "KCAL"
+        },
+        "amount": 393
+      },
+      {
+        "nutrient": {
+          "id": 2000,
+          "name": "Total Sugars",
+          "number": "269",
+          "unitName": "G"
+        },
+        "amount": 35.7
+      },
+      {
+        "nutrient": {
+          "id": 1079,
+          "name": "Fiber, total dietary",
+          "number": "291",
+          "unitName": "G"
+        },
+        "amount": 25.0
+      },
+      {
+        "nutrient": {
+          "id": 1087,
+          "name": "Calcium, Ca",
+          "number": "301",
+          "unitName": "MG"
+        },
+        "amount": 100
+      },
+      {
+        "nutrient": {
+          "id": 1089,
+          "name": "Iron, Fe",
+          "number": "303",
+          "unitName": "MG"
+        },
+        "amount": 2.86
+      },
+      {
+        "nutrient": {
+          "id": 1092,
+          "name": "Potassium, K",
+          "number": "306",
+          "unitName": "MG"
+        },
+        "amount": 911
+      },
+      {
+        "nutrient": {
+          "id": 1093,
+          "name": "Sodium, Na",
+          "number": "307",
+          "unitName": "MG"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1110,
+          "name": "Vitamin D (D2 + D3), International Units",
+          "number": "324",
+          "unitName": "IU"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1162,
+          "name": "Vitamin C, total ascorbic acid",
+          "number": "401",
+          "unitName": "MG"
+        },
+        "amount": 121
+      },
+      {
+        "nutrient": {
+          "id": 1253,
+          "name": "Cholesterol",
+          "number": "601",
+          "unitName": "MG"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1257,
+          "name": "Fatty acids, total trans",
+          "number": "605",
+          "unitName": "G"
+        },
+        "amount": 0.0
+      },
+      {
+        "nutrient": {
+          "id": 1258,
+          "name": "Fatty acids, total saturated",
+          "number": "606",
+          "unitName": "G"
+        },
+        "amount": 0.0
+      }
+    ],
+    "finalFoodInputFoods": [],
+    "foodMeasures": [],
+    "foodAttributes": [],
+    "foodAttributeTypes": [],
+    "foodVersionIds": [],
+    "_source_dataset": "USDA FoodData Central Branded search API snapshot 2026-12-07"
+  }
+]
