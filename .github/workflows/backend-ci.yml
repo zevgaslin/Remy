@@ -28,6 +28,9 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
+      - name: Test nutrition calculations
+        run: python3 -m unittest discover -s scripts -p "test*nutrition*.py"
+
       - name: Run Maven tests and generate JaCoCo report
         run: ./mvnw --batch-mode clean verify
 

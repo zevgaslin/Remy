@@ -418,6 +418,14 @@
           }
         }
       ]
+    },
+    "nutritionCalculation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Derived nutrition estimate with original quantities preserved; totals, serving assumptions and edible gram weights.",
+      "additionalProperties": true
     }
   }
 }

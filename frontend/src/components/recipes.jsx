@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import RecipeDetails from './RecipeDetails';
+import RecipeNutritionSummary from './RecipeNutritionSummary';
 import StarRating from './StarRating';
 import RecipeIllustration from './RecipeIllustration';
 
@@ -33,6 +34,7 @@ function RecipeCard({
           )}
         </div>
         <p>{recipe.description || recipe.document?.description || instructions}</p>
+        <RecipeNutritionSummary recipe={recipe} compact />
         {onRate && (
           <StarRating
             value={rating}

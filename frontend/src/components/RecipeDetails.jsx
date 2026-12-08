@@ -1,3 +1,4 @@
+import RecipeNutritionSummary from './RecipeNutritionSummary';
 import { useRecipeDetails } from '../hooks/useRecipeDetails';
 import { checkPantryCoverageForRecipeIngredient, formatUnitQuantity } from '../utils/unitConversion';
 
@@ -22,6 +23,7 @@ function RecipeDetails({ recipe: initialRecipe, pantryIngredients = [], enabled 
           data.cookMinutes != null ? `${data.cookMinutes} min cook` : null,
         ].filter(Boolean).join(' · ')}
       </p>
+      <RecipeNutritionSummary recipe={recipe} />
       {data.preferenceTags?.length > 0 && <p className="recipe-tags">
         {Array.from(new Set(data.preferenceTags.map(tag => tag.value))).join(' · ')}
       </p>}

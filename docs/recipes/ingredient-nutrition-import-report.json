@@ -1,0 +1,14 @@
+{
+  "summary": {
+    "matched_recipe_ingredient_rows": 11340,
+    "estimated_descriptions": 6355,
+    "unique_ingredients": 6382,
+    "recipe_ingredient_rows": 11341,
+    "statuses": {
+      "matched": 6381,
+      "ignored_heading": 1
+    },
+    "applied": true
+  },
+  "detail": "Ingredient-level source records and assumptions are stored in Supabase ingredient_nutrition and the checked-in mapping files."
+}

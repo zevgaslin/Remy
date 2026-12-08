@@ -157,7 +157,7 @@ export function getNutritionGoalColor(totals, goals = DEFAULT_GOALS) {
 export function DailyNutritionSummary({ totals, goals = DEFAULT_GOALS, supplementEffects = [] }) {
   return (
     <div className="daily-nutrition-summary">
-      <div className="daily-nutrition-title">Planned vs goal</div>
+      <div className="daily-nutrition-title" title="Recipe nutrition may include estimated ingredients, quantities and servings.">Planned vs goal · estimated</div>
       {NUTRIENTS.map(({ key, label, short, unit, suffix }) => {
         const value = totals[key];
         const goal = goals[key];
