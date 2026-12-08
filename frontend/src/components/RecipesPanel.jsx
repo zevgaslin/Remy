@@ -11,7 +11,7 @@ const DIET_OPTIONS = [
   { value: 'high-fiber', label: 'High fiber' },
 ];
 
-const INITIAL_RECIPE_STATE = {
+const createInitialRecipeState = () => ({
   name: '',
   description: '',
   cuisine: '',
@@ -29,7 +29,7 @@ const INITIAL_RECIPE_STATE = {
   keywords: [''],
   nutrition: { basis: 'per-serving', estimated: true, calories: '', protein: '', carbs: '', fat: '' },
   source: { kind: 'manual', url: '', siteName: '', author: '', originalInstructions: '' }
-};
+});
 
 function RecipesPanel({ currentUser }) {
   const {
@@ -50,7 +50,17 @@ function RecipesPanel({ currentUser }) {
 
   // Modal state
   const [showAddModal, setShowAddModal] = useState(false);
-  const [recipeForm, setRecipeForm] = useState(INITIAL_RECIPE_STATE);
+  const [recipeForm, setRecipeForm] = useState(createInitialRecipeState);
+
+  function openAddModal() {
+    setRecipeForm(createInitialRecipeState());
+    setShowAddModal(true);
+  }
+
+  function closeAddModal() {
+    setShowAddModal(false);
+    setRecipeForm(createInitialRecipeState());
+  }
 
   function resetFilters() {
     setRecipeQuery('');
@@ -109,13 +119,13 @@ function RecipesPanel({ currentUser }) {
   };
 
   const handleArrayChange = (arrayName, index, field, value) => {
-    const newArray = [...recipeForm[arrayName]];
-    if (field === null) {
-      newArray[index] = value;
-    } else {
-      newArray[index][field] = value;
-    }
-    setRecipeForm(prev => ({ ...prev, [arrayName]: newArray }));
+    setRecipeForm(prev => ({
+      ...prev,
+      [arrayName]: prev[arrayName].map((item, i) => {
+        if (i !== index) return item;
+        return field === null ? value : { ...item, [field]: value };
+      })
+    }));
   };
 
   const addArrayItem = (arrayName, emptyItem) => {
@@ -196,8 +206,7 @@ function RecipesPanel({ currentUser }) {
 
     const success = await addNewRecipe(payload);
     if (success) {
-      setShowAddModal(false);
-      setRecipeForm(INITIAL_RECIPE_STATE);
+      closeAddModal();
     }
   }
 
@@ -218,7 +227,7 @@ function RecipesPanel({ currentUser }) {
           )}
         </div>
         <div className="recipes-panel-actions">
-          <button type="button" className="auth-button" onClick={() => setShowAddModal(true)} disabled={loading}>
+          <button type="button" className="auth-button" onClick={openAddModal} disabled={loading}>
             + Add Recipe
           </button>
           <button type="button" className="auth-button" onClick={refreshFeed} disabled={loading}>
@@ -373,7 +382,7 @@ function RecipesPanel({ currentUser }) {
               </fieldset>
 
               <div className="recipe-modal-actions">
-                <button type="button" className="recipe-modal-cancel" onClick={() => setShowAddModal(false)}>Cancel</button>
+                <button type="button" className="recipe-modal-cancel" onClick={closeAddModal}>Cancel</button>
                 <button type="submit" className="recipe-modal-save">Save Recipe</button>
               </div>
             </form>

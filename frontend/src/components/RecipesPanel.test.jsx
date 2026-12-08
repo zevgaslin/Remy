@@ -375,4 +375,53 @@ describe('RecipesPanel', () => {
       expect(screen.queryByText('Add Comprehensive Recipe')).not.toBeInTheDocument();
     });
   });
+
+  it('resets all modal fields when cancelled and reopened', async () => {
+    render(<RecipesPanel />);
+    const addButton = await screen.findByText('+ Add Recipe');
+    fireEvent.click(addButton);
+
+    // Fill standard, nested, and array fields, plus add an extra ingredient row
+    fireEvent.change(screen.getAllByLabelText('Name *')[0], { target: { name: 'name', value: 'Cancelled Cake' } });
+    fireEvent.change(screen.getByLabelText('Calories'), { target: { value: '450' } });
+    fireEvent.change(screen.getAllByLabelText('Name *')[1], { target: { value: 'Flour' } });
+    fireEvent.change(screen.getByLabelText('Step 1 *'), { target: { value: 'Bake it.' } });
+    fireEvent.change(screen.getByPlaceholderText('Name (e.g. diet)'), { target: { value: 'diet' } });
+    fireEvent.click(screen.getByText('+ Add Ingredient'));
+    expect(screen.getAllByLabelText('Qty')).toHaveLength(2);
+
+    // Cancel and reopen
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByText('Add Comprehensive Recipe')).not.toBeInTheDocument();
+
+    fireEvent.click(addButton);
+    expect(screen.getAllByLabelText('Name *')[0].value).toBe('');
+    expect(screen.getByLabelText('Calories').value).toBe('');
+    expect(screen.getAllByLabelText('Name *')[1].value).toBe('');
+    expect(screen.getByLabelText('Step 1 *').value).toBe('');
+    expect(screen.getByPlaceholderText('Name (e.g. diet)').value).toBe('');
+    expect(screen.getAllByLabelText('Qty')).toHaveLength(1);
+  });
+
+  it('starts with blank fields when reopened after submitting a recipe', async () => {
+    render(<RecipesPanel currentUser={{ token: 'mock-token' }} />);
+    const addButton = await screen.findByText('+ Add Recipe');
+    fireEvent.click(addButton);
+
+    fireEvent.change(screen.getAllByLabelText('Name *')[0], { target: { name: 'name', value: 'Tomato Soup' } });
+    fireEvent.change(screen.getAllByLabelText('Name *')[1], { target: { value: 'Tomatoes' } });
+    fireEvent.change(screen.getByLabelText('Step 1 *'), { target: { value: 'Simmer for 20 minutes.' } });
+
+    fireEvent.click(screen.getByText('Save Recipe'));
+
+    await waitFor(() => {
+      expect(screen.queryByText('Add Comprehensive Recipe')).not.toBeInTheDocument();
+    });
+
+    // Reopen and ensure nested array fields were not mutated in place
+    fireEvent.click(addButton);
+    expect(screen.getAllByLabelText('Name *')[0].value).toBe('');
+    expect(screen.getAllByLabelText('Name *')[1].value).toBe('');
+    expect(screen.getByLabelText('Step 1 *').value).toBe('');
+  });
 });
