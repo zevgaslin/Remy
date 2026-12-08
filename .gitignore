@@ -22,3 +22,8 @@ __pycache__/
 **/node_modules/
 coverage/
 **/coverage/
+
+# Local API credentials (keep only documentation and examples tracked)
+/api keys/*
+!/api keys/README.md
+!/api keys/*.example

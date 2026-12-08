@@ -42,9 +42,9 @@ export default function BarcodeScanner({ token, onProduct }) {
       </label>
       <button type="submit" className="auth-submit" disabled={loading}>{loading ? 'Looking up food…' : 'Look up barcode'}</button>
     </form>
-    {loading && <p role="status">Looking up {barcode} in Open Food Facts…</p>}
+    {loading && <p role="status">Looking up {barcode} in USDA FoodData Central…</p>}
     {error && <p role="alert" className="auth-error">{error}</p>}
-    <p className="barcode-source">Product data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> (ODbL).
+    <p className="barcode-source">Product data from <a href="https://fdc.nal.usda.gov" target="_blank" rel="noreferrer">USDA FoodData Central</a>.
       Only the barcode is sent for lookup; camera images stay on your device. You can also use Manual Entry.</p>
   </div>;
 }

@@ -9,10 +9,10 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-public class OpenFoodFactsConfig {
+public class UsdaFoodDataConfig {
     @Bean
-    RestClient openFoodFactsClient(RestClient.Builder builder,
-            @Value("${app.open-food-facts.base-url:https://world.openfoodfacts.org}") String baseUrl) {
+    RestClient usdaFoodDataClient(RestClient.Builder builder,
+            @Value("${app.usda.base-url:https://api.nal.usda.gov/fdc/v1}") String baseUrl) {
         var factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5)).build());
         factory.setReadTimeout(Duration.ofSeconds(10));

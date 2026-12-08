@@ -1,7 +1,7 @@
 package com.remy.backend.controller;
 
 import com.remy.backend.dto.BarcodeProduct;
-import com.remy.backend.service.OpenFoodFactsService;
+import com.remy.backend.service.UsdaFoodDataService;
 import com.remy.backend.service.SessionTokenService;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -12,9 +12,9 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/products/barcode")
 public class BarcodeProductController {
-    private final OpenFoodFactsService products;
+    private final UsdaFoodDataService products;
     private final SessionTokenService tokens;
-    public BarcodeProductController(OpenFoodFactsService products, SessionTokenService tokens) {
+    public BarcodeProductController(UsdaFoodDataService products, SessionTokenService tokens) {
         this.products = products; this.tokens = tokens;
     }
     @GetMapping("/{barcode}")

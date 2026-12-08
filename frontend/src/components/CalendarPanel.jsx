@@ -256,8 +256,8 @@ export function RecipePickerPopup({ x, y, onClose, onSelect }) {
         className="recipe-picker-popup"
         style={{
           position: 'fixed',
-          top: Math.max(8, Math.min(y, window.innerHeight - 300)),
-          left: Math.max(8, Math.min(x, window.innerWidth - 250)),
+          top: `clamp(8px, ${Math.max(8, y)}px, max(8px, calc(100dvh - 316px)))`,
+          left: `clamp(8px, ${Math.max(8, x)}px, max(8px, calc(100vw - 258px)))`,
           background: 'var(--bg)',
           color: 'var(--text-h)',
           border: '1px solid var(--border)',
@@ -267,7 +267,7 @@ export function RecipePickerPopup({ x, y, onClose, onSelect }) {
           width: '250px',
           maxWidth: 'calc(100vw - 16px)',
           boxSizing: 'border-box',
-          maxHeight: '300px',
+          maxHeight: 'min(300px, calc(100dvh - 16px))',
           overflowY: 'auto',
           boxShadow: 'var(--shadow)',
         }}
@@ -403,6 +403,9 @@ function AddMealModal({ day, showApplyAllOption, onClose, onAdd }) {
           width: '300px',
           maxWidth: 'calc(100vw - 32px)',
           boxSizing: 'border-box',
+          maxHeight: 'calc(100dvh - 32px)',
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
           zIndex: 1000,
           boxShadow: 'var(--shadow)',
         }}
@@ -566,9 +569,10 @@ function AddCalendarSupplementModal({ supplements = [], onClose, onAdd }) {
           padding: '16px',
           width: '360px',
           maxWidth: 'calc(100vw - 32px)',
-          maxHeight: '90vh',
+          maxHeight: 'calc(100dvh - 32px)',
           overflowY: 'auto',
           boxSizing: 'border-box',
+          overscrollBehavior: 'contain',
           zIndex: 1000,
           boxShadow: 'var(--shadow)',
         }}

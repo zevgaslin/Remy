@@ -1,6 +1,6 @@
 spring:
   config:
-    import: optional:classpath:application-secrets.properties
+    import: optional:classpath:application-secrets.properties,optional:file:./api keys/application-secrets.properties,optional:file:../api keys/application-secrets.properties
   datasource:
     # Session pooler supports local networks without an IPv6 route.
     url: ${SUPABASE_DATABASE_URL:jdbc:postgresql://aws-0-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require}
