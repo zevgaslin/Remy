@@ -208,7 +208,8 @@ function IngredientsPanel({ currentUser }) {
   }
 
   function handleAdded(newIngredient) {
-    setIngredients((prev) => [...prev, newIngredient]);
+    const addedItems = Array.isArray(newIngredient) ? newIngredient : [newIngredient];
+    setIngredients((prev) => [...prev, ...addedItems]);
     setModalOpen(false);
   }
 

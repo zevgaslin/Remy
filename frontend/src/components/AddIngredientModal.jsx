@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import BarcodeScanner from './BarcodeScanner';
 import { packageQuantity } from '../utils/packageQuantity';
 import { PANTRY_UNIT_CATEGORIES, getUnitEquivalents } from '../utils/unitConversion';
+import { buildStandardDietIngredients, isStandardDietTrigger } from '../utils/standardDiet';
 import './AddIngredientModal.css';
 import { createIngredient, updateIngredient } from '../services/ingredientServices';
 
@@ -30,6 +31,7 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
   const [scannedProduct, setScannedProduct] = useState(null);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const standardDietTriggeredRef = useRef(false);
 
   function applyProduct(product) {
     setName(product.name || '');
@@ -45,8 +47,43 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
     setActiveTab('manual');
   }
 
+  async function seedStandardDiet() {
+    if (editing || standardDietTriggeredRef.current) return;
+    standardDietTriggeredRef.current = true;
+    setError(null);
+    setSubmitting(true);
+    const created = [];
+    try {
+      for (const item of buildStandardDietIngredients()) {
+        created.push(await createIngredient(token, item));
+      }
+      onAdded(created);
+    } catch (err) {
+      standardDietTriggeredRef.current = false;
+      if (created.length > 0) {
+        onAdded(created);
+      } else {
+        setError(err.message);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleNameChange(event) {
+    const nextName = event.target.value;
+    setName(nextName);
+    if (!editing && !submitting && isStandardDietTrigger(nextName)) {
+      seedStandardDiet();
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!editing && isStandardDietTrigger(name)) {
+      await seedStandardDiet();
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
@@ -120,7 +157,7 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
           <fieldset disabled={submitting} className="ingredient-form-fields">
           <label>
             Name
-            <input type="text" value={name} onChange={(event) => setName(event.target.value)} required />
+            <input type="text" value={name} onChange={handleNameChange} required />
           </label>
           <label>
             Quantity
@@ -189,7 +226,7 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
           </fieldset>
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button type="submit" className="auth-submit" disabled={submitting}>
-            {submitting ? (editing ? 'Saving…' : 'Adding...') : editing ? 'Save changes' : 'Add Ingredient'}
+            {submitting ? (editing ? 'Saving…' : isStandardDietTrigger(name) ? 'Adding Standard Diet...' : 'Adding...') : editing ? 'Save changes' : 'Add Ingredient'}
           </button>
         </form>
         </div>
