@@ -61,3 +61,35 @@
 .ingredient-edit-hint { margin: 0; font-size: .85rem; color: var(--text); }
 .ingredient-edit-button { padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; color: var(--text-h); background: var(--bg); cursor: pointer; flex-shrink: 0; }
 .ingredient-edit-button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Keep product information scrollable without allowing it to push Save off-screen. */
+.auth-modal.ingredient-modal {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.ingredient-modal-heading {
+  flex: 0 0 auto;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ingredient-modal-heading .auth-modal-header { margin-bottom: 12px; }
+.ingredient-modal-heading .ingredient-entry-tabs { margin-bottom: 0; }
+.ingredient-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px;
+  scrollbar-gutter: stable;
+}
+.ingredient-modal-actions {
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.ingredient-modal-actions .auth-submit { width: 100%; }
+.ingredient-modal-actions .auth-error { margin: 0 0 8px; }
+.ingredient-modal { text-align: left; }
