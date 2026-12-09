@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import BarcodeScanner from './BarcodeScanner';
 import { packageQuantity } from '../utils/packageQuantity';
 import { PANTRY_UNIT_CATEGORIES, getUnitEquivalents } from '../utils/unitConversion';
@@ -19,6 +20,12 @@ function toOptionalNumber(value) {
 }
 
 function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSaved }) {
+  const formId = useId();
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, []);
   const editing = ingredient != null;
   const title = editing ? 'Edit Ingredient' : 'Add Ingredient';
   const [activeTab, setActiveTab] = useState('manual');
@@ -112,9 +119,10 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
     ? getUnitEquivalents(quantity, unit, name)
     : [];
 
-  return (
+  return createPortal(
     <div className="auth-modal-backdrop" onClick={() => { if (!submitting) onClose(); }}>
-      <div className="auth-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
+      <div className="auth-modal ingredient-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
+        <div className="ingredient-modal-heading">
         <div className="auth-modal-header">
           <h2>{title}</h2>
           <button type="button" className="auth-modal-close" aria-label="Close" onClick={() => { if (!submitting) onClose(); }}>
@@ -139,6 +147,8 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
             </button>
           ))}
         </div>
+        </div>
+        <div className="ingredient-modal-body" role="region" aria-label="Ingredient details" tabIndex={0}>
         {activeTab === 'scan' && <div role="tabpanel" id="ingredient-scan-panel" aria-labelledby="ingredient-scan-tab"><BarcodeScanner token={token} onProduct={applyProduct} /></div>}
         <div role="tabpanel" id="ingredient-manual-panel" aria-labelledby="ingredient-manual-tab" hidden={activeTab !== 'manual'}>
         {scannedProduct && <aside className="barcode-product-note" role="status">
@@ -153,7 +163,7 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
           <a href={scannedProduct.sourceUrl} target="_blank" rel="noreferrer">Source: USDA FoodData Central</a>
           <button type="button" onClick={() => { setScannedProduct(null); setUnit(''); setQuantity('1'); setNutrition({ calories: '', protein: '', carbs: '', fat: '' }); }}>Use a different unit and enter nutrition manually</button>
         </aside>}
-        <form onSubmit={handleSubmit} className="auth-form">
+        <form id={formId} onSubmit={handleSubmit} className="auth-form">
           {editing && <p className="ingredient-edit-hint">Update any field below. Nutrition values are per unit; if you change units, update nutrition to match.</p>}
           <fieldset disabled={submitting} className="ingredient-form-fields">
           <label>
@@ -225,14 +235,17 @@ function AddIngredientModal({ token, onClose, onAdded, ingredient = null, onSave
             ))}
           </fieldset>
           </fieldset>
-          {error && <p className="auth-error" role="alert">{error}</p>}
-          <button type="submit" className="auth-submit" disabled={submitting}>
-            {submitting ? (editing ? 'Saving…' : isStandardDietTrigger(name) ? 'Adding Standard Diet...' : 'Adding...') : editing ? 'Save changes' : 'Add Ingredient'}
-          </button>
         </form>
         </div>
+        </div>
+        {activeTab === 'manual' && <footer className="ingredient-modal-actions">
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <button type="submit" form={formId} className="auth-submit" disabled={submitting}>
+            {submitting ? (editing ? 'Saving…' : isStandardDietTrigger(name) ? 'Adding Standard Diet...' : 'Adding...') : editing ? 'Save changes' : 'Add Ingredient'}
+          </button>
+        </footer>}
       </div>
-    </div>
+    </div>, document.body
   );
 }
 

@@ -3,9 +3,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import AddIngredientModal from './AddIngredientModal';
 import { lookupBarcode, startBarcodeReader } from '../services/barcodeServices';
-import { createIngredient } from '../services/ingredientServices';
+import { createIngredient, updateIngredient } from '../services/ingredientServices';
 vi.mock('../services/barcodeServices', async original => ({ ...await original(), lookupBarcode: vi.fn(), startBarcodeReader: vi.fn() }));
-vi.mock('../services/ingredientServices', () => ({ createIngredient: vi.fn() }));
+vi.mock('../services/ingredientServices', () => ({ createIngredient: vi.fn(), updateIngredient: vi.fn() }));
 const product = { barcode: '3017620422003', name: 'Hazelnut spread', brand: 'Example', packageSize: '400 g', servingSize: '15 g', basisUnit: 'g', nutritionPer100: { calories: 540, protein: 6, carbs: 58, fat: null }, sourceUrl: 'https://fdc.nal.usda.gov/food-details/123456/nutrients' };
 let detect;
 let stop;
@@ -103,4 +103,23 @@ it('keeps USDA drink nutrition on a gram basis instead of assuming a density', a
   expect(screen.getByLabelText('Calories')).toHaveValue(0.4);
   expect(screen.queryByRole('option', { name: /per 100 ml/ })).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Source: USDA FoodData Central' })).toHaveAttribute('href', product.sourceUrl);
+});
+
+it('saves an edited ingredient from the footer after barcode lookup fills a long product description', async () => {
+  const onSaved = vi.fn();
+  updateIngredient.mockResolvedValue({ id: 8 });
+  lookupBarcode.mockResolvedValue({ ...product, brand: 'A long brand description '.repeat(20) });
+  const { container } = render(<section style={{ overflow: 'hidden', transform: 'translateZ(0)', height: 200 }}>
+    <AddIngredientModal token="token" ingredient={{ id: 8, name: 'Old food', quantity: 1, unit: 'g', expirationDate: '2027-03-01' }} onClose={vi.fn()} onSaved={onSaved} />
+  </section>);
+  // The popup escapes the pantry card's clipping and stacking context.
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
+  expect(document.body.style.overflow).toBe('hidden');
+  fireEvent.click(screen.getByRole('tab', { name: 'Scan Barcode' }));
+  fireEvent.change(screen.getByLabelText('Barcode number'), { target: { value: product.barcode } });
+  fireEvent.click(screen.getByRole('button', { name: 'Look up barcode' }));
+  await screen.findByText(/Food found/);
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ id: 8 }));
+  expect(updateIngredient).toHaveBeenCalledWith('token', 8, expect.objectContaining({ name: product.name, quantity: 400, unit: 'g', calories: 5.4 }));
 });
